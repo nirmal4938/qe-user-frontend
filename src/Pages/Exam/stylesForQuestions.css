@@ -1,0 +1,10 @@
+@media screen and (min-width: 1200px) {
+  .wrapper {
+    height: 70vh;
+  }
+}
+
+.style3 {
+  display: flex;
+  align-items: center;
+}

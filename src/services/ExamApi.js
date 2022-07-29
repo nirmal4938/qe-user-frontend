@@ -1,0 +1,58 @@
+import { apiSlice } from "./api";
+import querystring from "query-string";
+
+export const ExamApi = apiSlice.injectEndpoints({
+  endpoints: (builder) => ({
+    getExamList: builder.query({
+      query: (uuid) => `/exam/${uuid}`,
+    }),
+
+    getQuestionBank: builder.query({
+      query: (body) => ({
+        url: `/exam/questionBank/practice/${
+          body.exam_id
+        }?${querystring.stringify({
+          numberofQuestion: body.numberofQuestion,
+          user_subscription_id: body.uuid,
+        })}`,
+        method: "GET",
+      }),
+    }),
+
+    getFinalExam: builder.query({
+      query: ({ uuid, exam_id }) => ({
+        url: `/exam/questionBank/final/${exam_id}?user_subscription_id=${uuid}`,
+        method: "GET",
+      }),
+    }),
+    answerQuestion: builder.mutation({
+      query: (body) => ({
+        url: `/exam/answer`,
+        method: "POST",
+        body,
+      }),
+    }),
+
+    getExamResult: builder.query({
+      query: (uuid) => ({
+        url: `/exam/analysis/${uuid}`,
+        method: "GET",
+      }),
+    }),
+
+    getResultList: builder.query({
+      query: (uuid) => ({
+        url: `/exam/results/${uuid}`,
+      }),
+    }),
+  }),
+});
+
+export const {
+  useGetExamListQuery,
+  useGetQuestionBankQuery,
+  useAnswerQuestionMutation,
+  useGetFinalExamQuery,
+  useGetExamResultQuery,
+  useGetResultListQuery,
+} = ExamApi;
