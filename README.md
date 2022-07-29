@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# qe-user-frontend
-=======
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
@@ -71,4 +68,9 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
->>>>>>> 8945bad01b585e3fb4a92c755ccfd324b914a348
+
+> > > > > > > # 8945bad01b585e3fb4a92c755ccfd324b914a348
+
+# qe-user-frontend
+
+> > > > > > > cb4ae4f26296d08a91d3184a790ac3f3eca70dff
