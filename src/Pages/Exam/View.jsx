@@ -39,7 +39,7 @@ const PricingCards = () => {
   }, [isError, error]);
 
   if (isLoading) {
-    return <div>Loading</div>;
+    return <div>Loading...</div>;
   }
 
   if (isSuccess) {
@@ -93,7 +93,7 @@ const PricingCards = () => {
     );
   }
 
-  return <div>Error</div>;
+  return <div>{error.data ? error.data.message : error.error}</div>;
 };
 
 const ExamCard = ({

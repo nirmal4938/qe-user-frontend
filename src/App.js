@@ -38,6 +38,7 @@ import { Routes } from "./routes";
 import Success from "./Pages/Subscription/Success";
 import Cancel from "./Pages/Subscription/Cancel";
 import Update2FA from "./Pages/Auth/Update2FA";
+import ReviewResults from "./Pages/Exam/ReviewResults";
 // import Login from "./components/Auth/Login";
 // import SignIn from "./components/Auth/Signin";
 // import Activate from "./components/Auth/Activate";
@@ -218,6 +219,11 @@ function App() {
         exact
         path={`${Routes.PreviewExam.path}/:uuid`}
         component={ExamView}
+      />
+      <RouteWithSidebar
+        exact
+        path={`${Routes.ReviewResult.path}/:uuid`}
+        component={ReviewResults}
       />
     </Switch>
   );

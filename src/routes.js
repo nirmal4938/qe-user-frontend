@@ -27,6 +27,7 @@ export const Routes = {
   PracticeExam: { path: "/exam/practice" },
   FinalExam: { path: "/exam/final" },
   PreviewExam: { path: "/exam/preview" },
+  ReviewResult: { path: "/exam/review" },
 
   // Home
   home: { path: "/" },

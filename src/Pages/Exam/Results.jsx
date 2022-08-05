@@ -1,11 +1,19 @@
 import React, { useEffect } from "react";
-import { Row, Col, Card, Breadcrumb } from "@themesberg/react-bootstrap";
+import {
+  Row,
+  Col,
+  Card,
+  Breadcrumb,
+  Button,
+} from "@themesberg/react-bootstrap";
 import { faHome } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toastError } from "../../utils/toastMessage";
-import { useParams } from "react-router-dom";
+import { useHistory, useParams } from "react-router-dom";
 import { useGetResultListQuery } from "../../services/ExamApi";
 import moment from "moment";
+import { useSelector } from "react-redux";
+import { Routes } from "../../routes";
 
 const Bought = () => {
   const { uuid } = useParams();
@@ -62,8 +70,9 @@ const Bought = () => {
 };
 
 const ResultCard = (props) => {
-  const { start_at, end_at, correctCount, attemptCount, type } = props;
-  console.log(props);
+  const { uuid, start_at, end_at, correctCount, attemptCount, type } = props;
+  const user = useSelector((state) => state.user);
+  const history = useHistory();
   return (
     <>
       <Card border="light" className="bg-white shadow-sm mb-4">
@@ -87,8 +96,19 @@ const ResultCard = (props) => {
                 <br />
                 End At : {moment(end_at).format("DD/MM/YYYY hh:mm:ss")}
               </Card.Subtitle>
+              {user.user.user.is_beta ? (
+                <Button
+                  className="mb-2"
+                  onClick={() => {
+                    history.push(`${Routes.ReviewResult.path}/${uuid}`);
+                  }}
+                >
+                  Review Result
+                </Button>
+              ) : (
+                <></>
+              )}
             </Col>
-            <Col xs={12} sm={{ span: 3, offset: 3 }}></Col>
           </Row>
         </Card.Body>
       </Card>

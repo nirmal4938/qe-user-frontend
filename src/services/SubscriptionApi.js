@@ -25,6 +25,7 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
 
     getSubscriptionBoughtList: builder.query({
       query: (data) => "/subscription/bought",
+      providesTags: ["SubscriptionBought"],
     }),
 
     askReund: builder.mutation({
@@ -32,6 +33,14 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
         url: `/subscription/refund/${uuid}`,
         method: "POST",
       }),
+    }),
+
+    cancelAutoRenewal: builder.mutation({
+      query: (uuid) => ({
+        url: `/subscription/cancel_auto_renewal/${uuid}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["SubscriptionBought"],
     }),
   }),
 });
@@ -42,4 +51,5 @@ export const {
   useCheckoutMutation,
   useGetSubscriptionBoughtListQuery,
   useAskReundMutation,
+  useCancelAutoRenewalMutation,
 } = SubscriptionApi;

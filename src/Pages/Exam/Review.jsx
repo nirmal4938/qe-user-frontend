@@ -77,6 +77,15 @@ const StartReview = () => {
             variant="primary"
             className="me-1 my-4 px-4"
             onClick={() => {
+              history.push(`${Routes.ReviewResult.path}/${uuid}`);
+            }}
+          >
+            Review Result <FontAwesomeIcon icon={faArrowRight} />
+          </Button>
+          <Button
+            variant="primary"
+            className="me-1 my-4 px-4"
+            onClick={() => {
               history.push(Routes.SubscriptionBought.path);
             }}
           >

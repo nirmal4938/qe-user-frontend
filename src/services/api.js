@@ -9,6 +9,7 @@ export const apiSlice = createApi({
     "ExamCategory",
     "Exam",
     "SubscriptionCategory",
+    "SubscriptionBought",
   ],
   baseQuery: fetchBaseQuery({
     baseUrl: "http://localhost:4001/api/v1/",

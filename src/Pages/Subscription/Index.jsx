@@ -6,6 +6,9 @@ import {
   Card,
   Button,
   ButtonGroup,
+  Spinner,
+  ButtonToolbar,
+  Form,
 } from "@themesberg/react-bootstrap";
 import {
   faHome,
@@ -119,11 +122,9 @@ const SubscriptionCard = (props) => {
     exam,
     price,
   } = props;
+  const [check, setCheck] = useState(false);
   const [checkout, { isError, isSuccess, isLoading, error, data }] =
-    useCheckoutMutation({
-      subscription_id: props.uuid,
-      price_id: price[0].uuid,
-    });
+    useCheckoutMutation();
   const stripe = useStripe();
   useEffect(() => {
     if (isError) {
@@ -137,6 +138,7 @@ const SubscriptionCard = (props) => {
 
   const redirect = async (sessionId) => {
     const { error } = await stripe.redirectToCheckout({ sessionId });
+    console.log(error);
   };
 
   useEffect(() => {
@@ -147,7 +149,7 @@ const SubscriptionCard = (props) => {
   }, [isSuccess, data]);
 
   const handleCheckout = async () => {
-    await checkout({ subscription_id: uuid, price_id: price[0].uuid });
+    await checkout({ subscription_id: uuid, price_id: price[0].uuid, check });
   };
   return (
     <Card border="light" className="bg-white shadow-sm mb-4">
@@ -159,15 +161,39 @@ const SubscriptionCard = (props) => {
           <h4>Get at $ {price[0].price} </h4>
         </Card.Subtitle>
         {HTMLReactParser(head_description)}
+        <Form.Check
+          type="checkbox"
+          label={"Auto Renewal"}
+          checked={check}
+          onChange={() => {
+            setCheck((prevState) => !prevState);
+          }}
+        />
         <Row>
           <Col lg={12} xl={6}>
-            <Button
-              variant="primary"
-              className="me-1 w-100 mb-4"
-              onClick={handleCheckout}
-            >
-              <FontAwesomeIcon icon={faShoppingCart} /> Buy Now
-            </Button>
+            <ButtonToolbar className="justify-content-end">
+              <Button
+                variant="primary"
+                className="me-1 w-100 mb-4"
+                onClick={handleCheckout}
+                disabled={isLoading}
+                style={{ marginRight: "5px" }}
+              >
+                {isLoading ? (
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    role="status"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <>
+                    <FontAwesomeIcon icon={faShoppingCart} /> Buy Now
+                  </>
+                )}
+              </Button>
+            </ButtonToolbar>
           </Col>
         </Row>
       </Card.Body>

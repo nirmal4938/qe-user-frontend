@@ -6,12 +6,12 @@ import {
   Button,
   Spinner,
   Breadcrumb,
-  ButtonGroup,
 } from "@themesberg/react-bootstrap";
 import { faHome, faTable } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   useAskReundMutation,
+  useCancelAutoRenewalMutation,
   useGetSubscriptionBoughtListQuery,
 } from "../../services/SubscriptionApi";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
@@ -72,15 +72,17 @@ const Bought = () => {
 };
 
 const SubscriptionCard = (props) => {
+  console.log(props);
   const {
     Subscription: { subscription_name },
     status,
     exam,
     uuid,
     is_active,
-    receipt_url,
+    receipt_url = "",
     start_date,
     end_date,
+    auto_renewal,
   } = props;
   const history = useHistory();
   const statusVariant = status === "subscribed" ? "success" : "danger";
@@ -88,6 +90,15 @@ const SubscriptionCard = (props) => {
 
   const [askRefund, { isLoading, isError, error, isSuccess }] =
     useAskReundMutation();
+  const [
+    canelAutoRenewal,
+    {
+      isLoading: isAutoLoading,
+      isSuccess: isAutoSuccess,
+      error: autoError,
+      isError: isAutoError,
+    },
+  ] = useCancelAutoRenewalMutation();
 
   useEffect(() => {
     if (isError) {
@@ -100,13 +111,33 @@ const SubscriptionCard = (props) => {
   }, [isError, error]);
 
   useEffect(() => {
+    if (isAutoError) {
+      if (autoError.data) {
+        toastError(autoError.data.message);
+      } else {
+        toastError(autoError.error);
+      }
+    }
+  }, [isAutoError, autoError]);
+
+  useEffect(() => {
     if (isSuccess) {
       toastSuccess("Your request has been noted.Please wait for response");
     }
   }, [isSuccess]);
 
+  useEffect(() => {
+    if (isAutoSuccess) {
+      toastSuccess("Auto Renewal Cancelled");
+    }
+  }, [isAutoSuccess]);
+
   const onRefundClick = () => {
     askRefund(uuid);
+  };
+
+  const onAutoRenewalClick = () => {
+    canelAutoRenewal(uuid);
   };
 
   return (
@@ -166,6 +197,28 @@ const SubscriptionCard = (props) => {
                 "Ask Refund"
               )}
             </Button>
+            {auto_renewal ? (
+              <Button
+                variant="primary"
+                className="me-1 w-100 mb-1"
+                onClick={onAutoRenewalClick}
+                style={{ marginRight: "5px" }}
+              >
+                {isAutoLoading ? (
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    role="status"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  "Canel Auto Renewal"
+                )}
+              </Button>
+            ) : (
+              <></>
+            )}
           </Col>
         </Row>
       </Card.Body>
