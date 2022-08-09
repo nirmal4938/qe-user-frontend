@@ -456,51 +456,49 @@ const ChangeEmail = (props) => {
     <Card border="light" className="bg-white shadow-sm mb-4">
       <Card.Body>
         <h5 className="mb-4">Manage Authentication</h5>
-        <Form>
-          <Row className="align-items-center">
-            <Col xl={4} sm={6} className="mb-3">
-              <Form.Group id="firstName">
-                <Form.Control
-                  required
-                  type="text"
-                  disabled={!isEdit}
-                  placeholder="Enter your email"
-                  ref={email}
-                />
-              </Form.Group>
-            </Col>
-            <Col xl={4} sm={6} className="mb-3">
-              <ButtonToolbar>
-                <Button
-                  variant="primary"
-                  onClick={onUpdateClick}
-                  disabled={isLoading}
-                  style={{ marginRight: "5px" }}
-                >
-                  {isLoading ? (
-                    <Spinner
-                      as="span"
-                      animation="border"
-                      size="sm"
-                      role="status"
-                      aria-hidden="true"
-                    />
-                  ) : isEdit ? (
-                    "Update Email"
-                  ) : (
-                    "Edit Email"
-                  )}
-                </Button>
-              </ButtonToolbar>
-            </Col>
-            <Col xl={4} sm={6} className="mb-3">
-              <Button onClick={onResetPasswordClick}>Reset Password</Button>
-            </Col>
-            <Col xl={4} sm={6} className="mb-3">
-              <Button onClick={onUpdate2FaClick}>Update 2FA</Button>
-            </Col>
-          </Row>
-        </Form>
+        <Row className="align-items-center">
+          <Col xl={4} sm={6} className="mb-3">
+            <Form.Group id="firstName">
+              <Form.Control
+                required
+                type="text"
+                disabled={!isEdit}
+                placeholder="Enter your email"
+                ref={email}
+              />
+            </Form.Group>
+          </Col>
+          <Col xl={4} sm={6} className="mb-3">
+            <ButtonToolbar>
+              <Button
+                variant="primary"
+                onClick={onUpdateClick}
+                disabled={isLoading}
+                style={{ marginRight: "5px" }}
+              >
+                {isLoading ? (
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    role="status"
+                    aria-hidden="true"
+                  />
+                ) : isEdit ? (
+                  "Update Email"
+                ) : (
+                  "Edit Email"
+                )}
+              </Button>
+            </ButtonToolbar>
+          </Col>
+          <Col xl={4} sm={6} className="mb-3">
+            <Button onClick={onResetPasswordClick}>Reset Password</Button>
+          </Col>
+          <Col xl={4} sm={6} className="mb-3">
+            <Button onClick={onUpdate2FaClick}>Update 2FA</Button>
+          </Col>
+        </Row>
       </Card.Body>
     </Card>
   );
