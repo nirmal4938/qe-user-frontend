@@ -59,6 +59,13 @@ export const ExamApi = apiSlice.injectEndpoints({
         body: { feedback },
       }),
     }),
+
+    submitExam: builder.mutation({
+      query: (uuid) => ({
+        url: `/exam/submit/${uuid}`,
+        method: "POST",
+      }),
+    }),
   }),
 });
 
@@ -71,4 +78,5 @@ export const {
   useGetResultListQuery,
   useReviewExamQuery,
   useGiveFeedbackMutation,
+  useSubmitExamMutation,
 } = ExamApi;

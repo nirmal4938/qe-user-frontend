@@ -16,6 +16,7 @@ import "./stylesForQuestions.css";
 import {
   useAnswerQuestionMutation,
   useGetFinalExamQuery,
+  useSubmitExamMutation,
 } from "../../services/ExamApi";
 import { useHistory, useLocation, useParams } from "react-router-dom";
 import { toastError } from "../../utils/toastMessage";
@@ -83,6 +84,76 @@ const ExamPreview = () => {
     }
   }, [isError, error]);
 
+  const [answer, { isLoading: isAnswerLoading }] = useAnswerQuestionMutation();
+
+  const answerQuestion = async ({
+    index,
+    selectedAnswer,
+    startTime,
+    question_id,
+  }) => {
+    if (selectedAnswer.length === 0) {
+      return toastError("Please select a option");
+    }
+
+    setMarkedAnswer((prevValue) => {
+      prevValue[index] = selectedAnswer;
+      return [...prevValue];
+    });
+
+    await answer({
+      attempt_id: data.data.attempt.uuid,
+      question_id,
+      answer_id: selectedAnswer,
+      start_time: startTime,
+      end_time: moment().utc().toString(),
+    });
+
+    resetQuestionStatus({ questionList, index, setQuestionStatus });
+    setQuestionList((list) => {
+      list[index].is_visited = true;
+      list[index].is_answered = true;
+      list[index].is_skipped = false;
+      return [...list];
+    });
+
+    answeredQuestionStatus({ setQuestionStatus });
+    nextIndex(setIndex, questionList);
+  };
+
+  const skipQuestion = async ({
+    index,
+    startTime,
+    question_id,
+    go_forward,
+  }) => {
+    await answer({
+      attempt_id: data.data.attempt.uuid,
+      question_id,
+      start_time: startTime,
+      end_time: moment().utc().toString(),
+      is_skipped: true,
+    });
+
+    setMarkedAnswer((prevValue) => {
+      prevValue[index] = [""];
+      return [...prevValue];
+    });
+
+    resetQuestionStatus({ questionList, index, setQuestionStatus });
+    setQuestionList((list) => {
+      list[index].is_visited = true;
+      list[index].is_skipped = true;
+      list[index].is_answered = false;
+      return [...list];
+    });
+
+    skipQuestionStatus({ setQuestionStatus });
+    if (go_forward) {
+      nextIndex(setIndex, questionList);
+    }
+  };
+
   if (isLoading) {
     return <p>Loading...</p>;
   }
@@ -129,15 +200,13 @@ const ExamPreview = () => {
                     index={index}
                     question={questionList[index]}
                     length={questionList.length}
-                    setQuestionStatus={setQuestionStatus}
-                    attempt={data.data.attempt}
                     setIndex={setIndex}
-                    questionList={questionList}
                     setQuestionList={setQuestionList}
-                    uuid={data.data.exam.uuid}
                     go_back={data.data.go_back}
                     markedAnswer={markedAnswer}
-                    setMarkedAnswer={setMarkedAnswer}
+                    answerQuestion={answerQuestion}
+                    skipQuestion={skipQuestion}
+                    isAnswerLoading={isAnswerLoading}
                   />
                 ) : questionList[index]?.question?.type === "MULTI" ? (
                   <MultiCorrect
@@ -182,6 +251,7 @@ const ExamPreview = () => {
             setIndex={setIndex}
             questionStatus={questionStatus}
             go_back={data.data.go_back}
+            uuid={data.data.attempt.uuid}
           />
         </Row>
 
@@ -224,17 +294,38 @@ const SideBar = ({
   questionStatus,
   setIndex,
   go_back,
+  uuid,
 }) => {
   const style2 = {
     border: 0,
   };
+
+  const history = useHistory();
+
+  const [submitExam, submitResult] = useSubmitExamMutation();
+  const onSubmitExam = () => {
+    submitExam(uuid);
+  };
+
+  useEffect(() => {
+    if (submitResult.isSuccess) {
+      history.push(Routes.SubscriptionBought.path);
+    }
+  }, [submitResult.isSuccess, history]);
+
+  useEffect(() => {
+    if (submitResult.isError) {
+      if (submitResult.error.data) {
+        toastError(submitResult.error.data.message);
+      } else {
+        toastError(submitResult.error.error);
+      }
+    }
+  }, [submitResult.isError, submitResult.error]);
+
   return (
     <Col xs={12} xl={3}>
-      <Card
-        border="light"
-        className="bg-white shadow-sm mb-4 wrapper"
-        //style={mediaXl}
-      >
+      <Card border="light" className="bg-white shadow-sm mb-4 wrapper">
         <Card.Header style={{ backgroundColor: "#D3CBD1" }}>
           <Card.Title>Mode : Final</Card.Title>
         </Card.Header>
@@ -284,7 +375,19 @@ const SideBar = ({
             </Button>
           ))}
         </Card.Body>
-        <Card.Footer style={style2}></Card.Footer>
+        <Card.Footer style={style2}>
+          {index === questionList.length - 1 ? (
+            <Button
+              variant="primary"
+              className="me-1 mb-2 w-100"
+              onClick={onSubmitExam}
+            >
+              Submit Exam
+            </Button>
+          ) : (
+            <></>
+          )}
+        </Card.Footer>
       </Card>
     </Col>
   );
@@ -294,16 +397,14 @@ const SingleCorrect = ({
   index,
   question,
   length,
-  setQuestionStatus,
   setIndex,
-  questionList,
   setQuestionList,
-  attempt,
   go_back,
   markedAnswer,
-  setMarkedAnswer,
+  answerQuestion,
+  isAnswerLoading,
+  skipQuestion,
 }) => {
-  const history = useHistory();
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [checked, setChecked] = useState(
     Array(question?.answers.length || 0).fill(false)
@@ -312,6 +413,7 @@ const SingleCorrect = ({
   const [startTime, setStartTime] = useState();
 
   useEffect(() => {
+    setChecked(Array(question?.answers.length || 0).fill(false));
     question.answers.forEach((answer, i) => {
       if (answer.uuid === markedAnswer[index][0]) {
         setChecked((prevValue) => {
@@ -338,8 +440,6 @@ const SingleCorrect = ({
     startTime,
   ]);
 
-  const [answer, { isLoading }] = useAnswerQuestionMutation();
-
   if (!question) {
     return <></>;
   }
@@ -349,65 +449,34 @@ const SingleCorrect = ({
   };
 
   const onClearClick = () => {
+    skipQuestion({
+      index,
+      startTime,
+      question_id: question.question.uuid,
+      go_forward: false,
+    });
     setChecked(Array(question.answers.length).fill(false));
+    setSelectedAnswer("");
   };
 
   const onSaveClick = async () => {
-    if (!checkFinalIndex(index, length)) {
-      if (!selectedAnswer) {
-        return toastError("Please select a option");
-      }
-    }
-
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [selectedAnswer];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-
-    await answer({
-      attempt_id: attempt.uuid,
+    answerQuestion({
+      index,
+      selectedAnswer: [selectedAnswer],
+      startTime,
       question_id: question.question.uuid,
-      answer_id: selectedAnswer,
-      start_time: startTime,
-      end_time: moment().utc().toString(),
-    });
-
-    setSelectedAnswer("");
-    setChecked([]);
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_answered = true;
-      list[index].is_skipped = false;
-      return [...list];
-    });
-    setQuestionStatus((prevValue) => {
-      prevValue.answered += 1;
-      prevValue.unanswered -= 1;
-      return prevValue;
-    });
-
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
     });
   };
 
   const onNextClick = async () => {
+    if (selectedAnswer !== "") {
+      return answerQuestion({
+        index,
+        selectedAnswer: [selectedAnswer],
+        startTime,
+        question_id: question.question.uuid,
+      });
+    }
     setShow(true);
   };
 
@@ -423,49 +492,11 @@ const SingleCorrect = ({
   };
 
   const onSuccess = async () => {
-    await answer({
-      attempt_id: attempt.uuid,
+    skipQuestion({
+      index,
+      startTime,
       question_id: question.question.uuid,
-      start_time: startTime.toString(),
-      end_time: moment().utc().toString(),
-      is_skipped: true,
-    });
-
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [""];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-    setSelectedAnswer("");
-    setChecked([]);
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_skipped = true;
-      list[index].is_answered = false;
-      return [...list];
-    });
-    setQuestionStatus((prev) => {
-      prev.skipped += 1;
-      prev.unanswered -= 1;
-      return prev;
-    });
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
+      go_forward: true,
     });
   };
 
@@ -524,7 +555,7 @@ const SingleCorrect = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onNextClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Next
         </Button>
@@ -532,7 +563,7 @@ const SingleCorrect = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onClearClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Clear Response
         </Button>
@@ -540,9 +571,9 @@ const SingleCorrect = ({
           variant="success"
           className="me-1 mb-2 float-end"
           onClick={onSaveClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
-          {index === length - 1 ? "Submit" : "Save & Next"}
+          Save & Next
         </Button>
       </Card.Footer>
     </>
@@ -553,17 +584,14 @@ const MultiCorrect = ({
   index,
   question,
   length,
-  setQuestionStatus,
   setIndex,
-  questionList,
   setQuestionList,
-  attempt,
   go_back,
-  uuid,
   markedAnswer,
-  setMarkedAnswer,
+  answerQuestion,
+  isAnswerLoading,
+  skipQuestion,
 }) => {
-  const history = useHistory();
   const [selectedAnswer, setSelectedAnswer] = useState([]);
   const [checked, setChecked] = useState(
     Array(question?.answers.length || 0).fill(false)
@@ -572,6 +600,7 @@ const MultiCorrect = ({
   const [startTime, setStartTime] = useState();
 
   useEffect(() => {
+    setChecked(Array(question?.answers.length || 0).fill(false));
     setChecked((prevValue) => {
       question.answers.forEach((answer, i) => {
         if (markedAnswer[index].includes(answer.uuid)) {
@@ -598,8 +627,6 @@ const MultiCorrect = ({
     startTime,
   ]);
 
-  const [answer, { isLoading }] = useAnswerQuestionMutation();
-
   if (!question) {
     return <></>;
   }
@@ -609,63 +636,34 @@ const MultiCorrect = ({
   };
 
   const onClearClick = () => {
+    skipQuestion({
+      index,
+      startTime,
+      question_id: question.question.uuid,
+      go_forward: false,
+    });
     setChecked(Array(question.answers.length).fill(false));
+    setSelectedAnswer([]);
   };
 
   const onSaveClick = async () => {
-    if (!checkFinalIndex(index, length)) {
-      if (!selectedAnswer) {
-        return toastError("Please select a option");
-      }
-    }
-
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [selectedAnswer];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-
-    await answer({
-      attempt_id: attempt.uuid,
+    answerQuestion({
+      index,
+      selectedAnswer,
+      startTime,
       question_id: question.question.uuid,
-      answer_id: selectedAnswer,
-      start_time: startTime.toString(),
-      end_time: moment().utc().toString(),
-    });
-    setSelectedAnswer([]);
-    setChecked([]);
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_answered = true;
-      list[index].is_skipped = false;
-      return [...list];
-    });
-    setQuestionStatus((prevValue) => {
-      prevValue.answered += 1;
-      prevValue.unanswered -= 1;
-      return prevValue;
-    });
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
     });
   };
 
   const onNextClick = async () => {
+    if (selectedAnswer.length !== 0) {
+      return answerQuestion({
+        index,
+        selectedAnswer,
+        startTime,
+        question_id: question.question.uuid,
+      });
+    }
     setShow(true);
   };
 
@@ -681,48 +679,11 @@ const MultiCorrect = ({
   };
 
   const onSuccess = async () => {
-    await answer({
-      attempt_id: attempt.uuid,
+    skipQuestion({
+      index,
+      startTime,
       question_id: question.question.uuid,
-      start_time: startTime.toString(),
-      end_time: moment().utc().toString(),
-      is_skipped: true,
-    });
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [""];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-    setSelectedAnswer([]);
-    setChecked([]);
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_skipped = true;
-      list[index].is_answered = false;
-      return [...list];
-    });
-    setQuestionStatus((prev) => {
-      prev.skipped += 1;
-      prev.unanswered -= 1;
-      return prev;
-    });
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
+      go_forward: true,
     });
   };
 
@@ -793,7 +754,7 @@ const MultiCorrect = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onNextClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Next
         </Button>
@@ -801,7 +762,7 @@ const MultiCorrect = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onClearClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Clear Response
         </Button>
@@ -809,9 +770,9 @@ const MultiCorrect = ({
           variant="success"
           className="me-1 mb-2 float-end"
           onClick={onSaveClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
-          {index === length - 1 ? "Submit" : "Save & Next"}
+          Save & Next
         </Button>
       </Card.Footer>
     </>
@@ -842,19 +803,17 @@ const MTF = ({
   index,
   question,
   length,
-  setQuestionStatus,
   setIndex,
-  questionList,
   setQuestionList,
-  attempt,
-  uuid,
   go_back,
   markedAnswer,
-  setMarkedAnswer,
+  answerQuestion,
+  isAnswerLoading,
+  skipQuestion,
 }) => {
+  const [selectedAnswer, setSelectedAnswer] = useState([]);
   const [columnA, setColumnA] = useState([]);
   const [columnB, setColumnB] = useState([]);
-  const history = useHistory();
   const [checked, setChecked] = useState(
     Array(question?.answers.length || 0).fill(false)
   );
@@ -862,6 +821,7 @@ const MTF = ({
   const [startTime, setStartTime] = useState();
 
   useEffect(() => {
+    setChecked(Array(question?.answers.length || 0).fill(false));
     if (!question.start_time) {
       setStartTime(moment().utc());
       setQuestionList((prevValue) => {
@@ -885,8 +845,6 @@ const MTF = ({
     }
   }, []);
 
-  const [answer, { isLoading }] = useAnswerQuestionMutation();
-
   if (!question) {
     return <></>;
   }
@@ -896,16 +854,17 @@ const MTF = ({
   };
 
   const onClearClick = () => {
+    skipQuestion({
+      index,
+      startTime,
+      question_id: question.question.uuid,
+      go_forward: false,
+    });
     setChecked(Array(question.answers.length).fill(false));
+    setSelectedAnswer([]);
   };
 
   const onSaveClick = async () => {
-    if (!checkFinalIndex(index, length)) {
-      if (!checked.every((value) => value > 0 && value <= columnA.length)) {
-        return toastError("Please fill all values and in range");
-      }
-    }
-
     const answers = [];
     for (const temp of columnA) {
       answers.push({ columnA: temp, columnB: "" });
@@ -915,48 +874,12 @@ const MTF = ({
       answers[index].columnB = columnB[temp - 1];
     });
 
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [answers];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-
-    await answer({
-      attempt_id: attempt.uuid,
+    setSelectedAnswer(answers);
+    answerQuestion({
+      index,
+      selectedAnswer,
+      startTime,
       question_id: question.question.uuid,
-      answer_id: answers,
-      start_time: startTime.toString(),
-      end_time: moment().utc().toString(),
-    });
-    setChecked([]);
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_answered = true;
-      list[index].is_skipped = false;
-      return [...list];
-    });
-    setQuestionStatus((prevValue) => {
-      prevValue.answered += 1;
-      prevValue.unanswered -= 1;
-      return prevValue;
-    });
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
     });
   };
 
@@ -972,51 +895,23 @@ const MTF = ({
   };
 
   const onNextClick = async () => {
+    if (selectedAnswer.length !== 0) {
+      return answerQuestion({
+        index,
+        selectedAnswer,
+        startTime,
+        question_id: question.question.uuid,
+      });
+    }
     setShow(true);
   };
 
   const onSuccess = async () => {
-    await answer({
-      attempt_id: attempt.uuid,
+    skipQuestion({
+      index,
+      startTime,
       question_id: question.question.uuid,
-      start_time: startTime.toString(),
-      end_time: moment().utc().toString(),
-      is_skipped: true,
-    });
-    setChecked([]);
-    setMarkedAnswer((prevValue) => {
-      prevValue[index] = [[]];
-      console.log(prevValue);
-      return [...prevValue];
-    });
-    setQuestionStatus((prevValue) => {
-      if (questionList[index].is_visited) {
-        prevValue.unanswered += 1;
-      }
-      if (questionList[index].is_answered) {
-        prevValue.answered -= 1;
-      }
-      if (questionList[index].is_skipped) {
-        prevValue.skipped -= 1;
-      }
-      return prevValue;
-    });
-    setQuestionList((list) => {
-      list[index].is_visited = true;
-      list[index].is_skipped = true;
-      list[index].is_answered = false;
-      return [...list];
-    });
-    setQuestionStatus((prev) => {
-      prev.skipped += 1;
-      prev.unanswered -= 1;
-      return prev;
-    });
-    if (checkFinalIndex(index, length)) {
-      finishExam(history, attempt.uuid);
-    }
-    setIndex((index) => {
-      return index + 1;
+      go_forward: true,
     });
   };
 
@@ -1111,7 +1006,7 @@ const MTF = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onNextClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Next
         </Button>
@@ -1119,7 +1014,7 @@ const MTF = ({
           variant="secondary"
           className="me-1 mb-2"
           onClick={onClearClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
           Clear Response
         </Button>
@@ -1127,9 +1022,9 @@ const MTF = ({
           variant="success"
           className="me-1 mb-2 float-end"
           onClick={onSaveClick}
-          disabled={isLoading}
+          disabled={isAnswerLoading}
         >
-          {index === length - 1 ? "Submit" : "Save & Next"}
+          Save & Next
         </Button>
       </Card.Footer>
     </>
@@ -1169,6 +1064,47 @@ const finishExam = (history, uuid) => {
 
 const checkFinalIndex = (index, length) => {
   return index + 1 === length;
+};
+
+const resetQuestionStatus = ({ questionList, setQuestionStatus, index }) => {
+  setQuestionStatus((prevValue) => {
+    if (questionList[index].is_visited) {
+      prevValue.unanswered += 1;
+    }
+    if (questionList[index].is_answered) {
+      prevValue.answered -= 1;
+    }
+    if (questionList[index].is_skipped) {
+      prevValue.skipped -= 1;
+    }
+    return prevValue;
+  });
+};
+
+const answeredQuestionStatus = ({ setQuestionStatus }) => {
+  setQuestionStatus((prevValue) => {
+    prevValue.answered += 1;
+    prevValue.unanswered -= 1;
+    return prevValue;
+  });
+};
+
+const skipQuestionStatus = ({ setQuestionStatus }) => {
+  setQuestionStatus((prev) => {
+    prev.skipped += 1;
+    prev.unanswered -= 1;
+    return prev;
+  });
+};
+
+const nextIndex = (setIndex, questionList) => {
+  const length = questionList.length;
+  setIndex((prevValue) => {
+    if (prevValue + 1 === length) {
+      return prevValue;
+    }
+    return prevValue + 1;
+  });
 };
 
 export default ExamPreview;

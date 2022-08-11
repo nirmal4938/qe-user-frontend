@@ -10,17 +10,20 @@ import {
   Table,
   InputGroup,
 } from "@themesberg/react-bootstrap";
+import { useIdleTimer } from "react-idle-timer";
 
 import "./stylesForQuestions.css";
 import {
   useAnswerQuestionMutation,
   useGetQuestionBankQuery,
+  useSubmitExamMutation,
 } from "../../services/ExamApi";
-import { useLocation, useParams } from "react-router-dom";
+import { useHistory, useLocation, useParams } from "react-router-dom";
 import { toastError } from "../../utils/toastMessage";
 import HTMLReactParser from "html-react-parser";
 import moment from "moment";
 import ConfimationModal from "../../components/ConfimationModal";
+import { Routes } from "../../routes";
 const ExamPreview = () => {
   const location = useLocation();
   const { uuid } = useParams();
@@ -35,6 +38,20 @@ const ExamPreview = () => {
       numberofQuestion: location.state.numberofQuestion,
       uuid,
     });
+  const history = useHistory();
+  const [submitExam, submitResult] = useSubmitExamMutation();
+
+  const onIdle = () => {
+    submitExam(data.data.attempt.uuid);
+  };
+
+  const onActive = () => {};
+
+  const idleTimer = useIdleTimer({
+    onIdle,
+    onActive,
+    timeout: process.env.REACT_APP_EXAM_APP_TIMEOUT * 60 * 1000,
+  });
 
   useEffect(() => {
     if (isSuccess) {
@@ -65,6 +82,22 @@ const ExamPreview = () => {
       }
     }
   }, [isError, error]);
+
+  useEffect(() => {
+    if (submitResult.isSuccess) {
+      history.push(Routes.SubscriptionBought.path);
+    }
+  }, [submitResult.isSuccess, history]);
+
+  useEffect(() => {
+    if (submitResult.isError) {
+      if (submitResult.error.data) {
+        toastError(submitResult.error.data.message);
+      } else {
+        toastError(submitResult.error.error);
+      }
+    }
+  }, [submitResult.isError, submitResult.error]);
 
   if (isLoading) {
     return <p>Loading...</p>;
@@ -124,6 +157,7 @@ const ExamPreview = () => {
             questionList={questionList}
             index={index}
             questionStatus={questionStatus}
+            uuid={data.data.attempt.uuid}
           />
         </Row>
 
@@ -160,10 +194,34 @@ const ExamPreview = () => {
   }
 };
 
-const SideBar = ({ questionList, index, questionStatus }) => {
+const SideBar = ({ questionList, index, questionStatus, uuid }) => {
   const style2 = {
     border: 0,
   };
+
+  const history = useHistory();
+
+  const [submitExam, submitResult] = useSubmitExamMutation();
+  const onSubmitExam = () => {
+    submitExam(uuid);
+  };
+
+  useEffect(() => {
+    if (submitResult.isSuccess) {
+      history.push(Routes.SubscriptionBought.path);
+    }
+  }, [submitResult.isSuccess, history]);
+
+  useEffect(() => {
+    if (submitResult.isError) {
+      if (submitResult.error.data) {
+        toastError(submitResult.error.data.message);
+      } else {
+        toastError(submitResult.error.error);
+      }
+    }
+  }, [submitResult.isError, submitResult.error]);
+
   return (
     <Col xs={12} xl={3}>
       <Card
@@ -216,13 +274,17 @@ const SideBar = ({ questionList, index, questionStatus }) => {
           ))}
         </Card.Body>
         <Card.Footer style={style2}>
-          {/* <Button
-            variant="primary"
-            className="me-1 mb-2 w-100"
-            onClick={() => setShowDefault(true)}
-          >
-            Submit Exam
-          </Button> */}
+          {index === questionList.length - 1 ? (
+            <Button
+              variant="primary"
+              className="me-1 mb-2 w-100"
+              onClick={onSubmitExam}
+            >
+              Submit Exam
+            </Button>
+          ) : (
+            <></>
+          )}
         </Card.Footer>
       </Card>
     </Col>
