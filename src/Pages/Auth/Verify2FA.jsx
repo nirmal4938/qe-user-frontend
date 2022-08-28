@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import { useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
 import { useSendOTPMutation } from "../../services/UserApi";
+import { setDocumentTitle } from "../../utils/text";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
 import VerifyTOTP from "./VerifyTOTP";
 
@@ -17,8 +18,15 @@ function Verify2FA() {
       } else {
         toastError(error.error);
       }
+      if (error?.data.message === "OTP Already sent to your email ") {
+        history.push(Routes.verifyOTP.path);
+      }
     }
-  }, [isError, error]);
+  }, [isError, error, history]);
+
+  useEffect(() => {
+    setDocumentTitle("Verify 2FA");
+  }, []);
 
   useEffect(() => {
     if (isSuccess) {

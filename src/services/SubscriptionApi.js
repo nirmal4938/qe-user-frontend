@@ -7,6 +7,10 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
       query: (object) => `/subscription?${querystring.stringify(object)}`,
     }),
 
+    getBetaSubscriptionList: builder.query({
+      query: (object) => `/subscription/beta?${querystring.stringify(object)}`,
+    }),
+
     makePayment: builder.mutation({
       query: (data) => ({
         url: "/subscription/payment",
@@ -47,6 +51,7 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
 
 export const {
   useGetSubscriptionListQuery,
+  useGetBetaSubscriptionListQuery,
   useMakePaymentMutation,
   useCheckoutMutation,
   useGetSubscriptionBoughtListQuery,

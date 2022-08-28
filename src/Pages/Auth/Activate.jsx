@@ -11,10 +11,15 @@ import { useHistory } from "react-router-dom";
 import { toastSuccess, toastError } from "../../utils/toastMessage";
 import { Routes } from "../../routes";
 import { useResendVerificationEmailMutation } from "../../services/UserApi";
+import { setDocumentTitle } from "../../utils/text";
 
 const Activate = () => {
   const history = useHistory();
   const userState = useSelector((state) => state.user);
+
+  useEffect(() => {
+    setDocumentTitle("Activate");
+  }, []);
   useEffect(() => {
     if (userState.is_otp_verified) {
       history.push(Routes.TwoFAactivation.path);

@@ -6,6 +6,7 @@ import { toastError } from "../../utils/toastMessage";
 import { Routes } from "../../routes";
 import { useUpdateQRQuery } from "../../services/UserApi";
 import VerifyUpdatedTOTP from "./VerifyUpdatedTOTP";
+import { setDocumentTitle } from "../../utils/text";
 
 const Update2FA = () => {
   const authState = useSelector((state) => state.user);
@@ -15,6 +16,10 @@ const Update2FA = () => {
   const history = useHistory();
 
   const { data, isLoading, isSuccess, isError, error } = useUpdateQRQuery();
+
+  useEffect(() => {
+    setDocumentTitle("Update 2FA");
+  }, []);
 
   useEffect(() => {
     if (isSuccess) {

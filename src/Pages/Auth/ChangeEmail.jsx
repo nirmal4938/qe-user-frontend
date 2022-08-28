@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useHistory, useParams } from "react-router-dom";
 import { Routes } from "../../routes";
 import { useVerifyEmailMutation } from "../../services/UserApi";
+import { setDocumentTitle } from "../../utils/text";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
 
 const ChangeEmail = () => {
@@ -14,6 +15,10 @@ const ChangeEmail = () => {
   useEffect(() => {
     verify({ tokenId: userId, code: token });
   }, [token, userId, verify]);
+
+  useEffect(() => {
+    setDocumentTitle("Change Email");
+  }, []);
 
   useEffect(() => {
     if (isSuccess) {

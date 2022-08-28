@@ -12,6 +12,7 @@ import { useHistory, useParams } from "react-router-dom";
 import { useVerifyMutation } from "../../services/UserApi";
 import { toastError } from "../../utils/toastMessage";
 import { setVerified } from "../../reducer/User.reducer";
+import { setDocumentTitle } from "../../utils/text";
 
 const AccountVerify = () => {
   const { token, userId } = useParams();
@@ -25,6 +26,10 @@ const AccountVerify = () => {
   const verifyUser = async () => {
     await verify({ userId: userId, token });
   };
+
+  useEffect(() => {
+    setDocumentTitle("Account Verify");
+  }, []);
 
   useEffect(() => {
     if (isSuccess) {

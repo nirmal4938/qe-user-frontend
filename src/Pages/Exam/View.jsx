@@ -77,6 +77,7 @@ const PricingCards = () => {
             <Row>
               {isSuccess ? (
                 data.data.map((exam, index) => {
+                  console.log(exam);
                   return (
                     <Col xs={12} lg={4} key={index} md={6}>
                       <ExamCard {...exam} />
@@ -97,6 +98,7 @@ const PricingCards = () => {
 };
 
 const ExamCard = ({
+  is_active,
   exam_name,
   total_questions,
   description,
@@ -229,26 +231,30 @@ const ExamCard = ({
           >
             View Past Result
           </Card.Text>
-          <Row>
-            <Col lg={12} xl={6}>
-              <Button
-                variant="light"
-                className="me-1 w-100 mb-2"
-                onClick={handlePracticeCard}
-              >
-                Practice Test <FontAwesomeIcon icon={faArrowRight} />
-              </Button>
-            </Col>
-            <Col lg={12} xl={6}>
-              <Button
-                variant="primary"
-                className="me-1 w-100 mb-4"
-                onClick={handleFinalCard}
-              >
-                Final Test <FontAwesomeIcon icon={faArrowRight} />
-              </Button>
-            </Col>
-          </Row>
+          {is_active ? (
+            <Row>
+              <Col lg={12} xl={6}>
+                <Button
+                  variant="light"
+                  className="me-1 w-100 mb-2"
+                  onClick={handlePracticeCard}
+                >
+                  Practice Test <FontAwesomeIcon icon={faArrowRight} />
+                </Button>
+              </Col>
+              <Col lg={12} xl={6}>
+                <Button
+                  variant="primary"
+                  className="me-1 w-100 mb-4"
+                  onClick={handleFinalCard}
+                >
+                  Final Test <FontAwesomeIcon icon={faArrowRight} />
+                </Button>
+              </Col>
+            </Row>
+          ) : (
+            <></>
+          )}
         </Card.Body>
       </Card>
     </>

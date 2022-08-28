@@ -16,6 +16,7 @@ import { Routes } from "../../routes";
 import { useState } from "react";
 import { useResetPasswordMutation } from "../../services/UserApi";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
+import { setDocumentTitle } from "../../utils/text";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default () => {
@@ -23,6 +24,10 @@ export default () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const history = useHistory();
   const [reset, { isSuccess, error, isError }] = useResetPasswordMutation();
+
+  useEffect(() => {
+    setDocumentTitle("Password Reset");
+  }, []);
 
   useEffect(() => {
     if (isError) {

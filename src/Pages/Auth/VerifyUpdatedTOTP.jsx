@@ -6,6 +6,7 @@ import SimpleReactValidator from "simple-react-validator";
 import { useDispatch } from "react-redux";
 import { useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
+import { setDocumentTitle } from "../../utils/text";
 
 const VerifyUpdatedTOTP = () => {
   const [TOTP, setTOTP] = useState("");
@@ -17,6 +18,10 @@ const VerifyUpdatedTOTP = () => {
   const dispatch = useDispatch();
   const [verify, { isSuccess, isError, error, isLoading, data }] =
     useVerifyUpdatedTOTPMutation();
+
+  useEffect(() => {
+    setDocumentTitle("Verify Updated TOTP");
+  }, []);
 
   useEffect(() => {
     console.log(isSuccess);
@@ -51,7 +56,7 @@ const VerifyUpdatedTOTP = () => {
     }
   };
   return (
-    <>
+    <Form onSubmit={verifyTOTP}>
       <div className="mb-4 mt-3">
         <h4>Verification Code</h4>
         <InputGroup>
@@ -59,6 +64,7 @@ const VerifyUpdatedTOTP = () => {
             required
             name="authorisation_code"
             value={TOTP}
+            autoFocus={true}
             maxLength="6"
             placeholder="Enter authorisation code"
             onChange={(e) => setTOTP(e.target.value)}
@@ -78,10 +84,9 @@ const VerifyUpdatedTOTP = () => {
       </div>
       <Button
         variant="primary"
-        type="button"
+        type="submit"
         className="w-100"
         disabled={isLoading}
-        onClick={verifyTOTP}
       >
         {isLoading ? (
           <Spinner
@@ -95,7 +100,7 @@ const VerifyUpdatedTOTP = () => {
           "Verify"
         )}
       </Button>
-    </>
+    </Form>
   );
 };
 

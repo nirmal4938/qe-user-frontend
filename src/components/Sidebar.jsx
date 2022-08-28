@@ -14,7 +14,8 @@ import {
 } from "@themesberg/react-bootstrap";
 import { Link } from "react-router-dom";
 import { Routes } from "../routes";
-import ReactHero from "../assets/img/technologies/react-hero-logo.svg";
+import Logo from "../assets/logo_h.png";
+import { useSelector } from "react-redux";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default (props = {}) => {
@@ -23,6 +24,7 @@ export default (props = {}) => {
   const [show, setShow] = useState(false);
   const showClass = show ? "show" : "";
 
+  const user = useSelector((state) => state.user.user.user);
   const onCollapse = () => setShow(!show);
 
   const CollapsableNavItem = (props) => {
@@ -112,12 +114,8 @@ export default (props = {}) => {
         variant="dark"
         className="navbar-theme-primary px-4 d-md-none"
       >
-        <Navbar.Brand
-          className="me-lg-5"
-          as={Link}
-          to={Routes.SubscriptionBought.path}
-        >
-          <Image src={ReactHero} className="navbar-brand-light" />
+        <Navbar.Brand className="me-lg-5" as={Link} to={Routes.Dashboard.path}>
+          <Image src={Logo} className="navbar-brand-light" />
         </Navbar.Brand>
         <Navbar.Toggle
           as={Button}
@@ -143,11 +141,25 @@ export default (props = {}) => {
             </div>
             <Nav className="flex-column pt-3 pt-md-0">
               <NavItem
-                title="Dashboard"
-                link={Routes.SubscriptionBought.path}
-                image={ReactHero}
+                title={<Image src={Logo} />}
+                link={Routes.Dashboard.path}
               />
-              <NavItem title="Subscriptions" link={Routes.Subscription.path} />
+              <NavItem
+                title="My Subscriptions"
+                link={Routes.SubscriptionBought.path}
+              />
+              <NavItem
+                title="All Subscriptions"
+                link={Routes.Subscription.path}
+              />
+              {user.is_beta ? (
+                <NavItem
+                  title="Beta Subscriptions"
+                  link={Routes.BetaSubscription.path}
+                />
+              ) : (
+                <></>
+              )}
             </Nav>
           </div>
         </SimpleBar>

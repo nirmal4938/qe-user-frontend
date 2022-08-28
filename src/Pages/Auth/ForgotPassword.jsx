@@ -15,12 +15,17 @@ import { Link } from "react-router-dom";
 import { Routes } from "../../routes";
 import { useForgotPasswordMutation } from "../../services/UserApi";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
+import { setDocumentTitle } from "../../utils/text";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default () => {
   const [email, setEmail] = useState("");
 
   const [forgot, { isSuccess, isError, error }] = useForgotPasswordMutation();
+
+  useEffect(() => {
+    setDocumentTitle("Forgot Password");
+  }, []);
 
   useEffect(() => {
     if (isError) {

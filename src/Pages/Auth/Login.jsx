@@ -10,6 +10,7 @@ import {
   Container,
   InputGroup,
   Spinner,
+  Image,
 } from "@themesberg/react-bootstrap";
 import SimpleReactValidator from "simple-react-validator";
 import BgImage from "../../assets/img/illustrations/signin.svg";
@@ -19,6 +20,8 @@ import { Link, useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
 import { setUser } from "../../reducer/User.reducer";
 import { toastError } from "../../utils/toastMessage";
+import Logo from "../../assets/logo.png";
+import { setDocumentTitle } from "../../utils/text";
 
 const Signin = () => {
   const simpleValidator = useRef(new SimpleReactValidator());
@@ -32,6 +35,10 @@ const Signin = () => {
   const [password, setPassword] = useState("");
   const [, updateState] = useState();
   const forceUpdate = useCallback(() => updateState({}), []);
+
+  useEffect(() => {
+    setDocumentTitle("Login");
+  }, []);
 
   useEffect(() => {
     if (isError) {
@@ -52,11 +59,18 @@ const Signin = () => {
   useEffect(() => {
     if (isSuccess) {
       dispatch(setUser(data.user));
-      history.push(Routes.Verify2Fa.path);
+      if (!data.user.is_otp_verified) {
+        history.push(Routes.Activate.path);
+      } else if (data.user.is_2fa_enabled) {
+        history.push(Routes.Verify2Fa.path);
+      } else {
+        history.push(Routes.TwoFAactivation.path);
+      }
     }
   }, [isSuccess, history, data, dispatch]);
 
-  const loginHandler = async () => {
+  const loginHandler = async (e) => {
+    e.preventDefault();
     if (simpleValidator.current.allValid()) {
       const data = {
         email: email,
@@ -84,9 +98,11 @@ const Signin = () => {
             >
               <div className="bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
                 <div className="text-center text-md-center mb-4 mt-md-0">
+                  <Image src={Logo} className="logo" />
+                  <hr />
                   <h3 className="mb-0">Sign in to our platform</h3>
                 </div>
-                <Form className="mt-4" onSubmit={(e) => e.preventDefault()}>
+                <Form className="mt-4" onSubmit={loginHandler}>
                   <Form.Group id="email" className="mb-4">
                     <Form.Label>Your Email</Form.Label>
                     <InputGroup>
@@ -97,10 +113,11 @@ const Signin = () => {
                         required
                         name="email"
                         type="email"
+                        autoFocus={true}
                         value={email}
                         placeholder="Enter email"
-                        onChange={(e) => setEmail(e.target.value)}
-                        onBlur={() => {
+                        onChange={(e) => {
+                          setEmail(e.target.value);
                           simpleValidator.current.showMessageFor("email");
                           forceUpdate(1);
                         }}
@@ -127,8 +144,8 @@ const Signin = () => {
                           type="password"
                           value={password}
                           placeholder="Password"
-                          onChange={(e) => setPassword(e.target.value)}
-                          onBlur={() => {
+                          onChange={(e) => {
+                            setPassword(e.target.value);
                             simpleValidator.current.showMessageFor("password");
                             forceUpdate(1);
                           }}
@@ -154,10 +171,9 @@ const Signin = () => {
                   </Form.Group>
                   <Button
                     variant="primary"
-                    type="button"
+                    type="submit"
                     disabled={isLoading}
                     className="w-100"
-                    onClick={loginHandler}
                   >
                     {isLoading ? (
                       <Spinner

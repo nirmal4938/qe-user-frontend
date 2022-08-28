@@ -15,10 +15,12 @@ import { Link, useHistory } from "react-router-dom";
 
 import { Routes } from "../../routes";
 import BgImage from "../../assets/img/illustrations/signin.svg";
+import Profile3 from "../../assets/img/team/profile-picture-3.jpg";
 import { useSessionActivateMutation } from "../../services/UserApi";
 import { toastError } from "../../utils/toastMessage";
 import { useSelector, useDispatch } from "react-redux";
-import { resetUserSlice, setUser } from "../../reducer/User.reducer";
+import { setUser } from "../../reducer/User.reducer";
+import { setDocumentTitle } from "../../utils/text";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default () => {
@@ -31,6 +33,10 @@ export default () => {
   const history = useHistory();
 
   useEffect(() => {
+    setDocumentTitle("Activate Session");
+  }, []);
+
+  useEffect(() => {
     const session = user.user?.session;
     if (!session) {
       return history.replace(Routes.LogIn.path);
@@ -38,7 +44,7 @@ export default () => {
     const { is_valid, is_success, is_active } = session;
 
     if (is_valid && is_success && is_active) {
-      return history.replace(Routes.SubscriptionBought.path);
+      return history.replace(Routes.Dashboard.path);
     }
 
     if (!(is_valid && is_success && !is_active)) {
@@ -59,7 +65,7 @@ export default () => {
   useEffect(() => {
     if (isSuccess) {
       dispatch(setUser(data));
-      history.replace(Routes.SubscriptionBought.path);
+      history.replace(Routes.Dashboard.path);
     }
   }, [isSuccess, history, data, dispatch]);
 
@@ -73,14 +79,13 @@ export default () => {
           <p className="text-center">
             <Card.Link
               as={Link}
-              to={Routes.SubscriptionBought.path}
+              to={Routes.Dashboard.path}
               className="text-gray-700"
             >
               <FontAwesomeIcon
                 icon={faAngleLeft}
                 className="me-2"
                 onClick={() => {
-                  dispatch(resetUserSlice());
                   history.replace(Routes.LogIn.path);
                 }}
               />{" "}

@@ -25,7 +25,7 @@ export default () => {
               className="text-center d-flex align-items-center justify-content-center"
             >
               <div>
-                <Card.Link as={Link} to={Routes.DashboardOverview.path}>
+                <Card.Link as={Link} to={Routes.Dashboard.path}>
                   <Image src={Success} className="img-fluid" />
                 </Card.Link>
                 <h1 className="text-primary mt-5">

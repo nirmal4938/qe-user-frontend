@@ -33,10 +33,15 @@ import { toastError, toastSuccess } from "../../utils/toastMessage";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setProfilePicture } from "../../reducer/User.reducer";
+import { setDocumentTitle } from "../../utils/text";
 const MyProfile = () => {
   const { data, isLoading, isError, error, isSuccess } = useGetMyProfileQuery();
   const [updateProfile, profileResult] = useUpdateProfileMutation();
   const history = useHistory();
+
+  useEffect(() => {
+    setDocumentTitle("My Profile");
+  }, []);
 
   useEffect(() => {
     if (isError) {
@@ -51,11 +56,6 @@ const MyProfile = () => {
   const first_name = useRef();
   const last_name = useRef();
   const email = useRef();
-  const gender = useRef();
-  const city = useRef();
-  const country = useRef();
-  const pincode = useRef();
-  const [birthday, setBirthday] = useState("");
   const [registration, setRegistration] = useState("");
   const [isEdit, setIsEdit] = useState(false);
 
@@ -70,21 +70,8 @@ const MyProfile = () => {
       if (email.current) {
         email.current.value = data.data.email;
       }
-      if (gender.current) {
-        gender.current.value = data.data.gender;
-      }
-      if (city.current) {
-        city.current.value = data.data.city;
-      }
-      if (country.current) {
-        country.current.value = data.data.country;
-      }
-      if (pincode.current) {
-        pincode.current.value = data.data.pincode;
-      }
 
       setRegistration(data.data.created_at);
-      setBirthday(data.data.date_of_birth);
     }
   }, [isSuccess, data]);
 
@@ -104,15 +91,12 @@ const MyProfile = () => {
     }
   }, [profileResult.isSuccess]);
 
-  const handleClick = async () => {
+  const handleClick = async (e) => {
+    e.preventDefault();
     if (isEdit) {
       await updateProfile({
         first_name: first_name.current?.value,
         last_name: last_name.current?.value,
-        gender: gender.current?.value,
-        city: city.current?.value,
-        country: country.current?.value,
-        pincode: pincode.current?.value,
       });
     }
   };
@@ -131,7 +115,7 @@ const MyProfile = () => {
 
   if (isSuccess) {
     return (
-      <>
+      <Form onSubmit={handleClick}>
         <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
           <div className="d-block mb-4 mb-md-0">
             <Breadcrumb
@@ -233,46 +217,6 @@ const MyProfile = () => {
                     </Col>
 
                     <Col xl={4} sm={6} className="mb-3">
-                      <Form.Group id="gender">
-                        <Form.Label>Gender</Form.Label>
-                        <Form.Select ref={gender} disabled={!isEdit}>
-                          <option value="MALE">Male</option>
-                          <option value="FEMALE">Female</option>
-                          <option value="OTHER">Other</option>
-                        </Form.Select>
-                      </Form.Group>
-                    </Col>
-
-                    <Col xl={4} sm={6} className="mb-3">
-                      <Form.Group id="birthday">
-                        <Form.Label>Birthday</Form.Label>
-                        <Datetime
-                          timeFormat={false}
-                          renderInput={(props, openCalendar) => (
-                            <InputGroup>
-                              <InputGroup.Text>
-                                <FontAwesomeIcon icon={faCalendarAlt} />
-                              </InputGroup.Text>
-                              <Form.Control
-                                required
-                                type="text"
-                                value={
-                                  birthday
-                                    ? moment(birthday).format("DD/MM/YYYY")
-                                    : ""
-                                }
-                                disabled
-                                placeholder="DD/MM/YYYY"
-                                onFocus={openCalendar}
-                                className="px-2"
-                              />
-                            </InputGroup>
-                          )}
-                        />
-                      </Form.Group>
-                    </Col>
-
-                    <Col xl={4} sm={6} className="mb-3">
                       <Form.Group id="firstName">
                         <Form.Label>Registered On</Form.Label>
                         <Form.Control
@@ -297,58 +241,12 @@ const MyProfile = () => {
           </Card.Body>
         </Card>
 
-        <Card border="light" className="bg-white shadow-sm mb-4">
-          <Card.Body>
-            <h5 className="mb-4">Address</h5>
-            <Form>
-              <Row className="align-items-center">
-                <Col xl={4} sm={6} className="mb-3">
-                  <Form.Group id="firstName">
-                    <Form.Label>City</Form.Label>
-                    <Form.Control
-                      required
-                      type="text"
-                      placeholder="Enter your first name"
-                      ref={city}
-                      disabled={!isEdit}
-                    />
-                  </Form.Group>
-                </Col>
-                <Col xl={4} sm={6} className="mb-3">
-                  <Form.Group id="firstName">
-                    <Form.Label>Country</Form.Label>
-                    <Form.Control
-                      required
-                      type="text"
-                      placeholder="Enter your first name"
-                      ref={country}
-                      disabled={!isEdit}
-                    />
-                  </Form.Group>
-                </Col>
-                <Col xl={4} sm={6} className="mb-3">
-                  <Form.Group id="firstName">
-                    <Form.Label>Pincode</Form.Label>
-                    <Form.Control
-                      required
-                      type="text"
-                      placeholder="Enter your first name"
-                      ref={pincode}
-                      disabled={!isEdit}
-                    />
-                  </Form.Group>
-                </Col>
-              </Row>
-            </Form>
-          </Card.Body>
-        </Card>
-
         <ChangeEmail email={data.data.email} />
 
         <ButtonToolbar className="justify-content-end">
           <Button
             variant="info"
-            onClick={handleClick}
+            type="submit"
             disabled={isLoading}
             style={{ marginRight: "5px" }}
           >
@@ -382,7 +280,7 @@ const MyProfile = () => {
             )}
           </Button>
         </ButtonToolbar>
-      </>
+      </Form>
     );
   }
 

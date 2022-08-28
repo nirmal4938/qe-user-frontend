@@ -39,6 +39,7 @@ import Success from "./Pages/Subscription/Success";
 import Cancel from "./Pages/Subscription/Cancel";
 import Update2FA from "./Pages/Auth/Update2FA";
 import ReviewResults from "./Pages/Exam/ReviewResults";
+import BetaSubscription from "./Pages/Subscription/BetaSubscription";
 // import Login from "./components/Auth/Login";
 // import SignIn from "./components/Auth/Signin";
 // import Activate from "./components/Auth/Activate";
@@ -162,6 +163,11 @@ function App() {
       />
       <RouteWithSidebar
         exact
+        path={`${Routes.Dashboard.path}`}
+        component={Activate}
+      />
+      <RouteWithSidebar
+        exact
         path={Routes.update2FA.path}
         component={Update2FA}
       />
@@ -189,6 +195,11 @@ function App() {
         exact
         path={Routes.SubscriptionBought.path}
         component={SubscriptionBought}
+      />{" "}
+      <RouteWithSidebar
+        exact
+        path={Routes.BetaSubscription.path}
+        component={BetaSubscription}
       />
       <RouteWithSidebar
         exact
