@@ -4,7 +4,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import { Provider } from "react-redux";
 // core styles
 import "./scss/volt.scss";
-
+import "./index.css";
 // vendor styles
 import "react-datetime/css/react-datetime.css";
 import App from "./App";

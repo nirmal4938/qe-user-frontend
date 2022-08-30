@@ -97,7 +97,9 @@ const RouteWithSidebar = ({ component: Component, ...rest }) => {
 
           <main className="content">
             <Navbar />
-            <Component {...props} />
+            <div style={{ minHeight: "85vh" }}>
+              <Component {...props} />
+            </div>
             <Footer
               toggleSettings={toggleSettings}
               showSettings={showSettings}

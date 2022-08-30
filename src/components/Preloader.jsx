@@ -1,8 +1,9 @@
 import React from "react";
 import { Image } from "@themesberg/react-bootstrap";
 
-import ReactLogo from "../assets/img/technologies/react-logo-transparent.svg";
+import Loader from "../assets/loading.png";
 
+// eslint-disable-next-line import/no-anonymous-default-export
 export default (props) => {
   const { show } = props;
 
@@ -14,8 +15,8 @@ export default (props) => {
     >
       <Image
         className="loader-element animate__animated animate__jackInTheBox"
-        src={ReactLogo}
-        height={40}
+        src={Loader}
+        height={70}
       />
     </div>
   );
