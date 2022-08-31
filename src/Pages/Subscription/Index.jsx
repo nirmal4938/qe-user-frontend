@@ -19,6 +19,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   useCheckoutMutation,
   useGetSubscriptionListQuery,
+  useLazyGetSubscriptionPriceQuery,
 } from "../../services/SubscriptionApi";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
 import HTMLReactParser from "html-react-parser";
@@ -79,27 +80,6 @@ const PricingCards = () => {
         <Card.Body>
           <h2 className="mb-4 text-center">Subscriptions</h2>
 
-          <ButtonGroup>
-            <Button
-              variant={type === "monthly" ? "primary" : "light"}
-              onClick={() => setType("monthly")}
-            >
-              Monthly
-            </Button>
-            <Button
-              variant={type === "quarterly" ? "primary" : "light"}
-              onClick={() => setType("quarterly")}
-            >
-              Quarterly
-            </Button>
-            <Button
-              variant={type === "annually" ? "primary" : "light"}
-              onClick={() => setType("annually")}
-            >
-              Annually
-            </Button>
-          </ButtonGroup>
-
           <Row>
             {subData.map((e, index) => (
               <Col xs={12} lg={4} key={index}>
@@ -120,11 +100,14 @@ const SubscriptionCard = (props) => {
     description,
     head_description,
     exam,
-    price,
+    price: subPrice,
   } = props;
   const [check, setCheck] = useState(false);
+  const [type, setType] = useState("monthly");
   const [checkout, { isError, isSuccess, isLoading, error, data }] =
     useCheckoutMutation();
+  const [price, setPrice] = useState(subPrice[0].price);
+  const [getPrice, subPriceResult] = useLazyGetSubscriptionPriceQuery();
   const stripe = useStripe();
   useEffect(() => {
     if (isError) {
@@ -136,17 +119,28 @@ const SubscriptionCard = (props) => {
     }
   }, [isError, error]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const redirect = async (sessionId) => {
     const { error } = await stripe.redirectToCheckout({ sessionId });
     console.log(error);
   };
 
   useEffect(() => {
+    getPrice({ type, uuid });
+  }, [getPrice, type, uuid]);
+
+  useEffect(() => {
+    if (subPriceResult.isSuccess) {
+      setPrice(subPriceResult.data.subscriptionPrice.price[0].price);
+    }
+  }, [subPriceResult]);
+
+  useEffect(() => {
     if (isSuccess) {
       redirect(data.sessionId);
       toastSuccess("Redirecting to stripe");
     }
-  }, [isSuccess, data]);
+  }, [isSuccess, data, redirect]);
 
   const handleCheckout = async () => {
     await checkout({ subscription_id: uuid, price_id: price[0].uuid, check });
@@ -157,8 +151,30 @@ const SubscriptionCard = (props) => {
         <Card.Title>{subscription_name}</Card.Title>
         <Card.Subtitle className="fw-normal mb-4">
           <p> {description}</p>
+          <ButtonGroup>
+            <Button
+              variant={type === "monthly" ? "primary" : "light"}
+              onClick={() => setType("monthly")}
+            >
+              Monthly
+            </Button>
+            <Button
+              variant={type === "quarterly" ? "primary" : "light"}
+              onClick={() => setType("quarterly")}
+            >
+              Quarterly
+            </Button>
+            <Button
+              variant={type === "annually" ? "primary" : "light"}
+              onClick={() => setType("annually")}
+            >
+              Annually
+            </Button>
+          </ButtonGroup>
+          <br />
+          <br />
           <FontAwesomeIcon icon={faTable} /> {exam} Exams
-          <h4>Get at $ {price[0].price} </h4>
+          <h4>Get at $ {price} </h4>
         </Card.Subtitle>
         {HTMLReactParser(head_description)}
         <Form.Check

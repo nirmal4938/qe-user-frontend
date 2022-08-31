@@ -7,6 +7,13 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
       query: (object) => `/subscription?${querystring.stringify(object)}`,
     }),
 
+    getSubscriptionPrice: builder.query({
+      query: ({ uuid, type }) => ({
+        url: `/subscription/price?${querystring.stringify({ uuid, type })}`,
+        method: "GET",
+      }),
+    }),
+
     getBetaSubscriptionList: builder.query({
       query: (object) => `/subscription/beta?${querystring.stringify(object)}`,
     }),
@@ -51,6 +58,7 @@ export const SubscriptionApi = apiSlice.injectEndpoints({
 
 export const {
   useGetSubscriptionListQuery,
+  useLazyGetSubscriptionPriceQuery,
   useGetBetaSubscriptionListQuery,
   useMakePaymentMutation,
   useCheckoutMutation,

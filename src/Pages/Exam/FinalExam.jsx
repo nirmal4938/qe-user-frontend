@@ -10,7 +10,11 @@ import {
   Table,
   InputGroup,
 } from "@themesberg/react-bootstrap";
-import { faStopwatch } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCaretLeft,
+  faCaretRight,
+  faStopwatch,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./stylesForQuestions.css";
 import {
@@ -549,6 +553,10 @@ const SingleCorrect = ({
           onClick={onPreviousClick}
           disabled={!go_back}
         >
+          <FontAwesomeIcon
+            icon={faCaretLeft}
+            style={{ marginRight: "5px", fontSize: "18px" }}
+          />
           Previous
         </Button>
         <Button
@@ -558,6 +566,10 @@ const SingleCorrect = ({
           disabled={isAnswerLoading}
         >
           Next
+          <FontAwesomeIcon
+            icon={faCaretRight}
+            style={{ marginLeft: "5px", fontSize: "18px" }}
+          />
         </Button>
         <Button
           variant="secondary"
@@ -748,6 +760,10 @@ const MultiCorrect = ({
           onClick={onPreviousClick}
           disabled={!go_back}
         >
+          <FontAwesomeIcon
+            icon={faCaretLeft}
+            style={{ marginRight: "5px", fontSize: "18px" }}
+          />
           Previous
         </Button>
         <Button
@@ -757,6 +773,10 @@ const MultiCorrect = ({
           disabled={isAnswerLoading}
         >
           Next
+          <FontAwesomeIcon
+            icon={faCaretRight}
+            style={{ marginLeft: "5px", fontSize: "18px" }}
+          />
         </Button>
         <Button
           variant="secondary"
@@ -1000,6 +1020,10 @@ const MTF = ({
           onClick={onPreviousClick}
           disabled={!go_back}
         >
+          <FontAwesomeIcon
+            icon={faCaretLeft}
+            style={{ marginRight: "5px", fontSize: "18px" }}
+          />
           Previous
         </Button>
         <Button
@@ -1009,6 +1033,10 @@ const MTF = ({
           disabled={isAnswerLoading}
         >
           Next
+          <FontAwesomeIcon
+            icon={faCaretRight}
+            style={{ marginLeft: "5px", fontSize: "18px" }}
+          />
         </Button>
         <Button
           variant="secondary"

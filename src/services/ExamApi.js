@@ -7,6 +7,10 @@ export const ExamApi = apiSlice.injectEndpoints({
       query: (uuid) => `/exam/${uuid}`,
     }),
 
+    getBetaExamList: builder.query({
+      query: (uuid) => `/exam/beta/${uuid}`,
+    }),
+
     getQuestionBank: builder.query({
       query: (body) => ({
         url: `/exam/questionBank/practice/${
@@ -25,6 +29,14 @@ export const ExamApi = apiSlice.injectEndpoints({
         method: "GET",
       }),
     }),
+
+    getBetaFinalExam: builder.query({
+      query: ({ uuid, exam_id }) => ({
+        url: `/exam/questionBank/beta/final/${exam_id}`,
+        method: "GET",
+      }),
+    }),
+
     answerQuestion: builder.mutation({
       query: (body) => ({
         url: `/exam/answer`,
@@ -71,9 +83,11 @@ export const ExamApi = apiSlice.injectEndpoints({
 
 export const {
   useGetExamListQuery,
+  useGetBetaExamListQuery,
   useGetQuestionBankQuery,
   useAnswerQuestionMutation,
   useGetFinalExamQuery,
+  useGetBetaFinalExamQuery,
   useGetExamResultQuery,
   useGetResultListQuery,
   useReviewExamQuery,
