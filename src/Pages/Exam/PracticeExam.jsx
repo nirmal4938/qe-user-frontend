@@ -24,7 +24,11 @@ import HTMLReactParser from "html-react-parser";
 import moment from "moment";
 import ConfimationModal from "../../components/ConfimationModal";
 import { Routes } from "../../routes";
+import { setDocumentTitle } from "../../utils/text";
 const ExamPreview = () => {
+  useEffect(() => {
+    setDocumentTitle("Practice Exam");
+  }, []);
   const location = useLocation();
   const { uuid } = useParams();
   const [showDefault, setShowDefault] = useState(false);

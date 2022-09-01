@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Col,
   Row,
@@ -12,9 +12,13 @@ import { Routes } from "../../routes";
 import Success from "./success.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
+import { setDocumentTitle } from "../../utils/text";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default () => {
+  useEffect(() => {
+    setDocumentTitle("Success");
+  }, []);
   return (
     <main>
       <section className="vh-100 d-flex align-items-center justify-content-center">

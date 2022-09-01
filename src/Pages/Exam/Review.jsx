@@ -10,11 +10,16 @@ import { useGetExamResultQuery } from "../../services/ExamApi";
 import { Route, useHistory, useParams } from "react-router-dom";
 import { toastError } from "../../utils/toastMessage";
 import { Routes } from "../../routes";
+import { setDocumentTitle } from "../../utils/text";
 const StartReview = () => {
   const { uuid } = useParams();
   const history = useHistory();
   const { data, isLoading, isError, error, isSuccess } =
     useGetExamResultQuery(uuid);
+
+  useEffect(() => {
+    setDocumentTitle("Review");
+  }, []);
 
   useEffect(() => {
     if (isError) {

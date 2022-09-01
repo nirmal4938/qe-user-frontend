@@ -42,6 +42,7 @@ import ReviewResults from "./Pages/Exam/ReviewResults";
 import BetaSubscription from "./Pages/Subscription/BetaSubscription";
 import BetaExams from "./Pages/Exam/BetaExamView";
 import BetaFinalExam from "./Pages/Exam/BetaFinalExam";
+import Exam from "./Pages/Exam/Exam";
 // import Login from "./components/Auth/Login";
 // import SignIn from "./components/Auth/Signin";
 // import Activate from "./components/Auth/Activate";
@@ -243,7 +244,7 @@ function App() {
       <RouteWithSidebar
         exact
         path={Routes.BetaFinalExam.path}
-        component={BetaFinalExam}
+        component={Exam}
       />
       <RouteWithSidebar
         exact

@@ -25,11 +25,16 @@ import { toastError, toastSuccess } from "../../utils/toastMessage";
 import HTMLReactParser from "html-react-parser";
 import { useStripe } from "@stripe/react-stripe-js";
 import { Routes } from "../../routes";
+import { setDocumentTitle } from "../../utils/text";
 
 const PricingCards = () => {
   const [subData, setSubData] = useState([]);
 
   const [type, setType] = useState("quarterly");
+
+  useEffect(() => {
+    setDocumentTitle("All Subscription");
+  }, []);
 
   const { data, isError, isLoading, isSuccess, error } =
     useGetSubscriptionListQuery({

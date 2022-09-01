@@ -22,12 +22,16 @@ import { useSelector } from "react-redux";
 import { Routes } from "../../routes";
 import moment from "moment";
 import HTMLReactParser from "html-react-parser";
+import { setDocumentTitle } from "../../utils/text";
 
 const PricingCards = () => {
   const { uuid } = useParams();
   const { data, isLoading, isError, isSuccess, error } =
     useGetExamListQuery(uuid);
 
+  useEffect(() => {
+    setDocumentTitle("Exam");
+  }, []);
   useEffect(() => {
     if (isError) {
       if (error.data) {

@@ -18,6 +18,7 @@ import { toastError, toastSuccess } from "../../utils/toastMessage";
 import { useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
 import moment from "moment";
+import { capitalizeFirstLetter, setDocumentTitle } from "../../utils/text";
 
 const Bought = () => {
   const { isError, error, data, isSuccess, isLoading } =
@@ -88,6 +89,10 @@ const SubscriptionCard = (props) => {
   const statusVariant = status === "subscribed" ? "success" : "danger";
   const activeVariant = is_active === true ? "success" : "danger";
 
+  useEffect(() => {
+    setDocumentTitle("My Subscription");
+  }, []);
+
   const [askRefund, { isLoading, isError, error, isSuccess }] =
     useAskReundMutation();
   const [
@@ -148,7 +153,10 @@ const SubscriptionCard = (props) => {
             <Card.Title>{subscription_name}</Card.Title>
             <Card.Subtitle className="fw-normal mb-4">
               <FontAwesomeIcon icon={faTable} /> {exam} Exams <br />
-              Status : <span className={`text-${statusVariant}`}>{status}</span>
+              Status :{" "}
+              <span className={`text-${statusVariant}`}>
+                {capitalizeFirstLetter(status)}
+              </span>
               <br />
               Active :{" "}
               <span className={`text-${activeVariant}`}>

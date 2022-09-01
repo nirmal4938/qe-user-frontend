@@ -12,7 +12,7 @@ export const apiSlice = createApi({
     "SubscriptionBought",
   ],
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://localhost:4001/api/v1/",
+    baseUrl: `${process.env.REACT_APP_BACKEND}/api/v1/`,
     credentials: "include",
     mode: "cors",
   }),

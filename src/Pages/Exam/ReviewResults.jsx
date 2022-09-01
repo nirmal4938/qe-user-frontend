@@ -20,7 +20,12 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHome } from "@fortawesome/free-solid-svg-icons";
 import HTMLReactParser from "html-react-parser";
+import { setDocumentTitle } from "../../utils/text";
 function ReviewResults() {
+  useEffect(() => {
+    setDocumentTitle("Review Result");
+  }, []);
+
   const { uuid } = useParams();
   const [exam, setExam] = useState([]);
   const { isLoading, isError, error, isSuccess, data } =
@@ -39,7 +44,6 @@ function ReviewResults() {
 
   useEffect(() => {
     if (isSuccess) {
-      console.log(data);
       setExam(() => {
         return data.data.map((data) => {
           return { ...data };
@@ -183,7 +187,6 @@ const QuestionCard = ({ question, index, setExam }) => {
 };
 
 const AnswerCard = (props) => {
-  console.log(props);
   const TableHead = () => {
     return (
       <tr>
@@ -202,7 +205,11 @@ const AnswerCard = (props) => {
 
     if (props.type === "MTF") {
       parsedOptions = JSON.parse(option);
-      parsedAnswer = [...props.answer_id.map((answer) => JSON.parse(answer))];
+      if (props.answer_id) {
+        parsedAnswer = [...props.answer_id.map((answer) => JSON.parse(answer))];
+      } else {
+        parsedAnswer = [];
+      }
     }
     return (
       <tr>
@@ -212,7 +219,7 @@ const AnswerCard = (props) => {
             <td>{option}</td>
             <td>{is_correct ? "TRUE" : "FALSE"}</td>
             <td>
-              {props.answer_id.includes(id.toString()) ? "TRUE" : "FALSE"}
+              {props.answer_id?.includes(id.toString()) ? "TRUE" : "FALSE"}
             </td>
           </>
         ) : (
@@ -256,7 +263,8 @@ const FeedbackCard = ({ uuid, feedback: f = "", setExam, index }) => {
   const [giveFeedback, { isLoading, isError, error, isSuccess }] =
     useGiveFeedbackMutation();
 
-  const onSaveClick = () => {
+  const onSaveClick = (e) => {
+    e.preventDefault();
     giveFeedback({ uuid, feedback });
     setExam((prevState) => {
       prevState[index].feedback = feedback;
@@ -281,7 +289,7 @@ const FeedbackCard = ({ uuid, feedback: f = "", setExam, index }) => {
   }, [isSuccess]);
 
   return (
-    <>
+    <Form onSubmit={onSaveClick}>
       <Form.Group id="name" className="mb-4">
         <Form.Label>Feedback</Form.Label>
         <InputGroup>
@@ -300,7 +308,7 @@ const FeedbackCard = ({ uuid, feedback: f = "", setExam, index }) => {
       <ButtonToolbar className="justify-content-end">
         <Button
           variant="info"
-          onClick={onSaveClick}
+          type="submit"
           disabled={isLoading}
           style={{ marginRight: "5px" }}
         >
@@ -317,7 +325,7 @@ const FeedbackCard = ({ uuid, feedback: f = "", setExam, index }) => {
           )}
         </Button>
       </ButtonToolbar>
-    </>
+    </Form>
   );
 };
 

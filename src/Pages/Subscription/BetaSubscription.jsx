@@ -13,12 +13,17 @@ import { toastError, toastSuccess } from "../../utils/toastMessage";
 import HTMLReactParser from "html-react-parser";
 import { Routes } from "../../routes";
 import { useHistory } from "react-router-dom";
+import { setDocumentTitle } from "../../utils/text";
 
 const BetaSubscription = () => {
   const [subData, setSubData] = useState([]);
 
   const { data, isError, isLoading, isSuccess, error } =
     useGetBetaSubscriptionListQuery();
+
+  useEffect(() => {
+    setDocumentTitle("Beta Subscription");
+  }, []);
 
   useEffect(() => {
     if (isError) {

@@ -14,8 +14,12 @@ import { useGetResultListQuery } from "../../services/ExamApi";
 import moment from "moment";
 import { useSelector } from "react-redux";
 import { Routes } from "../../routes";
+import { setDocumentTitle } from "../../utils/text";
 
 const Bought = () => {
+  useEffect(() => {
+    setDocumentTitle("Results");
+  }, []);
   const { uuid } = useParams();
   const { isError, error, data, isSuccess, isLoading } =
     useGetResultListQuery(uuid);
