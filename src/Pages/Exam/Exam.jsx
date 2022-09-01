@@ -55,36 +55,6 @@ const Exam = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      setMarkedAnswer(() => {
-        const arr = [];
-
-        for (let i = 0; i < data.data.questionList.length; i++) {
-          if (data.data.questionList[i].answer_id) {
-            const tempArr = [];
-            for (const answer of data.data.questionList[i].answers) {
-              if (
-                data.data.questionList[i].answer_id.includes(
-                  answer.id.toString()
-                )
-              ) {
-                tempArr.push(answer.uuid);
-              }
-            }
-            arr.push(tempArr);
-          } else {
-            arr.push([]);
-          }
-        }
-        return [...arr];
-      });
-      setshuffledMTF(() => {
-        const arr = [];
-
-        for (let i = 0; i < data.data.questionList.length; i++) {
-          arr.push([]);
-        }
-        return [...arr];
-      });
       setQuestionList(() => {
         return [
           ...data.data.questionList.map((question) => ({
@@ -100,6 +70,55 @@ const Exam = () => {
         skipped: 0,
         unanswered: questionList.length,
       });
+
+      setMarkedAnswer(() => {
+        const arr = [];
+
+        for (let i = 0; i < data.data.questionList.length; i++) {
+          if (data.data.questionList[i].answer_id) {
+            const tempArr = [];
+            console.log(data.data.questionList[i]);
+            if (data.data.questionList[i].question.type === "MTF") {
+              for (const answer of data.data.questionList[i].answer_id) {
+                tempArr.push(JSON.parse(answer));
+              }
+            } else {
+              for (const answer of data.data.questionList[i].answers) {
+                if (
+                  data.data.questionList[i].answer_id.includes(
+                    answer.id.toString()
+                  )
+                ) {
+                  tempArr.push(answer.uuid);
+                }
+              }
+            }
+
+            setQuestionList((list) => {
+              list[i].is_visited = true;
+              list[i].is_answered = true;
+              list[i].is_skipped = false;
+              return [...list];
+            });
+
+            answeredQuestionStatus({ setQuestionStatus });
+
+            arr.push(tempArr);
+          } else {
+            arr.push([]);
+          }
+        }
+        return [...arr];
+      });
+      setshuffledMTF(() => {
+        const arr = [];
+
+        for (let i = 0; i < data.data.questionList.length; i++) {
+          arr.push([]);
+        }
+        return [...arr];
+      });
+
       setTimer(
         data.data.exam.time_duration * 60 -
           moment().diff(moment(data.data.attempt.start_at), "seconds")
