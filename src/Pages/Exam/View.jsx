@@ -237,7 +237,7 @@ const ExamCard = ({
           </Card.Text>
           {is_active ? (
             <Row>
-              <Col lg={12} xl={6}>
+              <Col xl={12}>
                 <Button
                   variant="light"
                   className="me-1 w-100 mb-2"
@@ -246,7 +246,7 @@ const ExamCard = ({
                   Practice Test <FontAwesomeIcon icon={faArrowRight} />
                 </Button>
               </Col>
-              <Col lg={12} xl={6}>
+              <Col xl={12}>
                 <Button
                   variant="primary"
                   className="me-1 w-100 mb-4"

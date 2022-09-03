@@ -1,4 +1,4 @@
-import { Col, Container, Row } from "@themesberg/react-bootstrap";
+import { Col, Container, Image, Row } from "@themesberg/react-bootstrap";
 import React, { useEffect } from "react";
 import { useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
@@ -6,6 +6,7 @@ import { useSendOTPMutation } from "../../services/UserApi";
 import { setDocumentTitle } from "../../utils/text";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
 import VerifyTOTP from "./VerifyTOTP";
+import Logo from "../../assets/logo.png";
 
 function Verify2FA() {
   const [sendOTP, { isLoading, isSuccess, isError, error }] =
@@ -48,7 +49,10 @@ function Verify2FA() {
               xs={12}
               className="d-flex align-items-center justify-content-center"
             >
-              <div className="signin-inner my-3 my-lg-0 bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
+              <div className="text-center signin-inner my-3 my-lg-0 bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
+                <Image src={Logo} className="logo" />
+                <hr />
+
                 <VerifyTOTP />
                 <p onClick={handleClick}>
                   {isLoading ? "Sending..." : "Send OTP to Email"}

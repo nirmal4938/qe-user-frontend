@@ -41,7 +41,7 @@ export const UserSlice = createSlice({
     resetUserSlice(state) {
       window.localStorage.removeItem("user");
       state.user = initialState.user;
-      return { ...state };
+      return state;
     },
 
     setVerified(state, action) {},

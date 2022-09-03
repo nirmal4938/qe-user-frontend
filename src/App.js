@@ -69,6 +69,28 @@ const RouteWithLoader = ({ component: Component, ...rest }) => {
   );
 };
 
+const RouteWithNavbarLoader = ({ component: Component, ...rest }) => {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoaded(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <Route
+      {...rest}
+      render={(props) => (
+        <>
+          <Preloader show={loaded ? false : true} />
+          <Navbar />
+          <Component {...props} />
+        </>
+      )}
+    />
+  );
+};
+
 const RouteWithSidebar = ({ component: Component, ...rest }) => {
   const [loaded, setLoaded] = useState(false);
 
@@ -241,7 +263,7 @@ function App() {
         path={`${Routes.ReviewResult.path}/:uuid`}
         component={ReviewResults}
       />
-      <RouteWithSidebar
+      <RouteWithNavbarLoader
         exact
         path={Routes.BetaFinalExam.path}
         component={Exam}

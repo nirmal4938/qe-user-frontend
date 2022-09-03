@@ -58,12 +58,10 @@ const BetaSubscription = () => {
             <Breadcrumb.Item href={Routes.SubscriptionBought.path}>
               <FontAwesomeIcon icon={faHome} />
             </Breadcrumb.Item>
-            <Breadcrumb.Item active>Subscription </Breadcrumb.Item>
+            <Breadcrumb.Item active>Beta Subscription </Breadcrumb.Item>
           </Breadcrumb>
         </div>
       </div>
-
-      <h1>Get the Packages here</h1>
 
       <Card border="light" className="bg-white shadow-sm mb-4">
         <Card.Body>
@@ -98,8 +96,12 @@ const SubscriptionCard = (props) => {
           <FontAwesomeIcon icon={faTable} /> {exam} Exams
         </Card.Subtitle>
         {HTMLReactParser(head_description)}
-        <Button onClick={onExamClick} className="mb-4">
-          Exams
+        <Button
+          onClick={onExamClick}
+          className="mb-4"
+          style={{ width: "100%" }}
+        >
+          Open
         </Button>
       </Card.Body>
     </Card>

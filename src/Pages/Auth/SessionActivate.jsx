@@ -15,12 +15,12 @@ import { Link, useHistory } from "react-router-dom";
 
 import { Routes } from "../../routes";
 import BgImage from "../../assets/img/illustrations/signin.svg";
-import Profile3 from "../../assets/img/team/profile-picture-3.jpg";
 import { useSessionActivateMutation } from "../../services/UserApi";
 import { toastError } from "../../utils/toastMessage";
 import { useSelector, useDispatch } from "react-redux";
-import { setUser } from "../../reducer/User.reducer";
+import { setUser, resetUserSlice } from "../../reducer/User.reducer";
 import { setDocumentTitle } from "../../utils/text";
+import Logo from "../../assets/logo.png";
 
 // eslint-disable-next-line import/no-anonymous-default-export
 export default () => {
@@ -81,15 +81,14 @@ export default () => {
               as={Link}
               to={Routes.Dashboard.path}
               className="text-gray-700"
+              onClick={() => {
+                console.log("Hi");
+                dispatch(resetUserSlice());
+                history.replace(Routes.LogIn.path);
+              }}
             >
-              <FontAwesomeIcon
-                icon={faAngleLeft}
-                className="me-2"
-                onClick={() => {
-                  history.replace(Routes.LogIn.path);
-                }}
-              />{" "}
-              Back to Login
+              <FontAwesomeIcon icon={faAngleLeft} className="me-2" /> Back to
+              Login
             </Card.Link>
           </p>
           <Row
@@ -102,6 +101,8 @@ export default () => {
             >
               <div className="bg-white shadow-soft border border-light rounded p-4 p-lg-5 w-100 fmxw-500">
                 <div className="text-center text-md-center mb-4 mt-md-0">
+                  <Image src={Logo} className="logo" />
+                  <hr />
                   <div className="user-avatar large-avatar mx-auto mb-3 border-dark p-2">
                     <Image
                       src={`${process.env.REACT_APP_BACKEND}${user?.user?.user?.profile_picture}`}

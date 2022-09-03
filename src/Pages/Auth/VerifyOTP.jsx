@@ -6,6 +6,7 @@ import {
   Container,
   Row,
   Col,
+  Image,
 } from "@themesberg/react-bootstrap";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -19,6 +20,7 @@ import { setUser } from "../../reducer/User.reducer";
 import { useHistory } from "react-router-dom";
 import { Routes } from "../../routes";
 import { setDocumentTitle } from "../../utils/text";
+import Logo from "../../assets/logo.png";
 
 const VerifyOTP = () => {
   const [OTP, setOTP] = useState("");
@@ -100,9 +102,11 @@ const VerifyOTP = () => {
                   xs={12}
                   className="d-flex align-items-center justify-content-center"
                 >
-                  <div className="signin-inner my-3 my-lg-0 bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
+                  <div className="text-center signin-inner my-3 my-lg-0 bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
+                    <Image src={Logo} className="logo" />
+                    <hr />
                     <div className="mb-4 mt-3">
-                      <h4>Verification Code</h4>
+                      <h4>Enter Code Sent in Mail</h4>
                       <InputGroup>
                         <Form.Control
                           required

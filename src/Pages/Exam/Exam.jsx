@@ -13,6 +13,7 @@ import {
 import {
   faCaretLeft,
   faCaretRight,
+  faHome,
   faStopwatch,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -240,76 +241,80 @@ const Exam = () => {
 
   if (isSuccess) {
     return (
-      <>
+      <div className="p-4">
         <Breadcrumb
           listProps={{
             className: "breadcrumb-primary breadcrumb-transparent",
           }}
         >
-          <Breadcrumb.Item href="#home">Home</Breadcrumb.Item>
-          <Breadcrumb.Item href="#library">Library</Breadcrumb.Item>
-          <Breadcrumb.Item active>Data</Breadcrumb.Item>
+          <Breadcrumb
+            className="d-none d-md-inline-block"
+            listProps={{
+              className: "breadcrumb-dark breadcrumb-transparent",
+            }}
+          >
+            <Breadcrumb.Item href={Routes.SubscriptionBought.path}>
+              <FontAwesomeIcon icon={faHome} />
+            </Breadcrumb.Item>
+            <Breadcrumb.Item href={Routes.SubscriptionBought.path}>
+              Final Exam
+            </Breadcrumb.Item>
+          </Breadcrumb>
         </Breadcrumb>
 
         <h1 className="text-center">Exam : {data.data.exam.exam_name}</h1>
 
         <Row>
           <Col xs={12} xl={9}>
-            <Card>
-              <Col
-                border="light"
-                className="bg-white shadow-sm mb-4"
-                style={style1}
-              >
-                <Card.Header>
-                  <Row>
-                    <Col xs={10}>
-                      <Card.Title>Question No. : {index + 1}</Card.Title>
-                    </Col>
-                    <Col xs={2}>
-                      <Timer
-                        timer={timer}
-                        setTimer={setTimer}
-                        uuid={data.data.exam.uuid}
-                      />
-                    </Col>
-                  </Row>
-                </Card.Header>
-                <Card.Body className="pb-0">
-                  <Question question={questionList[index]} />
-                  {questionList[index]?.question.type !== "MTF" ? (
-                    <Answer
-                      markedAnswer={markedAnswer}
-                      setMarkedAnswer={setMarkedAnswer}
-                      go_back={data.data.go_back}
-                      index={index}
-                      setIndex={setIndex}
-                      question={questionList[index]}
-                      answerQuestion={answerQuestion}
-                      skipQuestion={skipQuestion}
-                      initQuestion={initQuestion}
-                      isAnswerLoading={isAnswerLoading}
-                      length={questionList.length}
+            <Card border="light" className="bg-white shadow-sm mb-4">
+              <Card.Header>
+                <Row>
+                  <Col xs={10}>
+                    <Card.Title>Question No. : {index + 1}</Card.Title>
+                  </Col>
+                  <Col xs={2}>
+                    <Timer
+                      timer={timer}
+                      setTimer={setTimer}
+                      uuid={data.data.exam.uuid}
                     />
-                  ) : (
-                    <MTF
-                      markedAnswer={markedAnswer}
-                      setMarkedAnswer={setMarkedAnswer}
-                      go_back={data.data.go_back}
-                      index={index}
-                      setIndex={setIndex}
-                      question={questionList[index]}
-                      answerQuestion={answerQuestion}
-                      skipQuestion={skipQuestion}
-                      initQuestion={initQuestion}
-                      isAnswerLoading={isAnswerLoading}
-                      shuffledMTF={shuffledMTF}
-                      setshuffledMTF={setshuffledMTF}
-                      length={questionList.length}
-                    />
-                  )}
-                </Card.Body>
-              </Col>
+                  </Col>
+                </Row>
+              </Card.Header>
+              <Card.Body className="pb-0">
+                <Question question={questionList[index]} />
+                {questionList[index]?.question.type !== "MTF" ? (
+                  <Answer
+                    markedAnswer={markedAnswer}
+                    setMarkedAnswer={setMarkedAnswer}
+                    go_back={data.data.go_back}
+                    index={index}
+                    setIndex={setIndex}
+                    question={questionList[index]}
+                    answerQuestion={answerQuestion}
+                    skipQuestion={skipQuestion}
+                    initQuestion={initQuestion}
+                    isAnswerLoading={isAnswerLoading}
+                    length={questionList.length}
+                  />
+                ) : (
+                  <MTF
+                    markedAnswer={markedAnswer}
+                    setMarkedAnswer={setMarkedAnswer}
+                    go_back={data.data.go_back}
+                    index={index}
+                    setIndex={setIndex}
+                    question={questionList[index]}
+                    answerQuestion={answerQuestion}
+                    skipQuestion={skipQuestion}
+                    initQuestion={initQuestion}
+                    isAnswerLoading={isAnswerLoading}
+                    shuffledMTF={shuffledMTF}
+                    setshuffledMTF={setshuffledMTF}
+                    length={questionList.length}
+                  />
+                )}
+              </Card.Body>
             </Card>
           </Col>
 
@@ -320,6 +325,7 @@ const Exam = () => {
             questionStatus={questionStatus}
             go_back={data.data.go_back}
             uuid={data.data.attempt.uuid}
+            markedAnswer={markedAnswer}
           />
         </Row>
 
@@ -351,7 +357,7 @@ const Exam = () => {
             </Button>
           </Modal.Body>
         </Modal>
-      </>
+      </div>
     );
   }
 };
@@ -363,6 +369,7 @@ const SideBar = ({
   setIndex,
   go_back,
   uuid,
+  markedAnswer,
 }) => {
   const style2 = {
     border: 0,
@@ -372,14 +379,18 @@ const SideBar = ({
 
   const [submitExam, submitResult] = useSubmitExamMutation();
   const onSubmitExam = () => {
-    submitExam(uuid);
+    if (markedAnswer.every((answer) => answer.length > 0)) {
+      submitExam(uuid);
+    } else {
+      toastError("Please answer all questions");
+    }
   };
 
   useEffect(() => {
     if (submitResult.isSuccess) {
-      history.push(Routes.SubscriptionBought.path);
+      history.replace(`${Routes.PreviewExam.path}/${uuid}`);
     }
-  }, [submitResult.isSuccess, history]);
+  }, [submitResult.isSuccess, history, uuid]);
 
   useEffect(() => {
     if (submitResult.isError) {
@@ -422,39 +433,37 @@ const SideBar = ({
             </Col>
           </Row>
 
-          {questionList.map((question, index) => (
-            <Button
-              key={index}
-              variant={
-                question.is_answered
-                  ? "success"
-                  : question.is_skipped
-                  ? "warning"
-                  : "light"
-              }
-              className="m-2"
-              onClick={() => {
-                if (go_back) {
-                  setIndex(index);
+          <div style={{ overflow: "scroll" }}>
+            {questionList.map((question, index) => (
+              <Button
+                key={index}
+                variant={
+                  question.is_answered
+                    ? "success"
+                    : question.is_skipped
+                    ? "warning"
+                    : "light"
                 }
-              }}
-            >
-              {index + 1}
-            </Button>
-          ))}
+                className="m-2"
+                onClick={() => {
+                  if (go_back) {
+                    setIndex(index);
+                  }
+                }}
+              >
+                {index + 1}
+              </Button>
+            ))}
+          </div>
         </Card.Body>
         <Card.Footer style={style2}>
-          {index === questionList.length - 1 ? (
-            <Button
-              variant="primary"
-              className="me-1 mb-2 w-100"
-              onClick={onSubmitExam}
-            >
-              Submit Exam
-            </Button>
-          ) : (
-            <></>
-          )}
+          <Button
+            variant="primary"
+            className="me-1 mb-2 w-100"
+            onClick={onSubmitExam}
+          >
+            Submit Exam
+          </Button>
         </Card.Footer>
       </Card>
     </Col>

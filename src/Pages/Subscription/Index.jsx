@@ -148,7 +148,12 @@ const SubscriptionCard = (props) => {
   }, [isSuccess, data, redirect]);
 
   const handleCheckout = async () => {
-    await checkout({ subscription_id: uuid, price_id: price[0].uuid, check });
+    console.log("Hi", subPrice);
+    await checkout({
+      subscription_id: uuid,
+      price_id: subPrice[0].uuid,
+      check,
+    });
   };
   return (
     <Card border="light" className="bg-white shadow-sm mb-4">
