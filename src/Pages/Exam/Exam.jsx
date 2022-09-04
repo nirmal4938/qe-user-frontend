@@ -42,10 +42,6 @@ const Exam = () => {
       exam_id: location.state.exam_id,
     });
   const [timer, setTimer] = useState(10);
-  const style1 = {
-    height: "70vh",
-    overflowY: "scroll",
-  };
 
   useEffect(() => {
     setDocumentTitle("Exams");

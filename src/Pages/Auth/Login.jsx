@@ -146,17 +146,17 @@ const Signin = () => {
                           placeholder="Password"
                           onChange={(e) => {
                             setPassword(e.target.value);
-                            simpleValidator.current.showMessageFor("password");
-                            forceUpdate(1);
+                            // simpleValidator.current.showMessageFor("password");
+                            // forceUpdate(1);
                           }}
                         />
                       </InputGroup>
                       <span className="signup-alert-validation">
-                        {simpleValidator.current.message(
+                        {/* {simpleValidator.current.message(
                           "password",
                           password,
                           "required|min:8"
-                        )}
+                        )} */}
                       </span>
                     </Form.Group>
                     <div className="d-flex justify-content-end align-items-center mb-4">

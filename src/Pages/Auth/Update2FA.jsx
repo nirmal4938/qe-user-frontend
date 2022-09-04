@@ -1,17 +1,26 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Col, Row, Container, Spinner } from "@themesberg/react-bootstrap";
+import {
+  Col,
+  Row,
+  Container,
+  Spinner,
+  Button,
+  Image,
+} from "@themesberg/react-bootstrap";
 import { useHistory } from "react-router-dom";
-import { toastError } from "../../utils/toastMessage";
+import { toastError, toastSuccess } from "../../utils/toastMessage";
 import { Routes } from "../../routes";
 import { useUpdateQRQuery } from "../../services/UserApi";
 import VerifyUpdatedTOTP from "./VerifyUpdatedTOTP";
 import { setDocumentTitle } from "../../utils/text";
+import Logo from "../../assets/logo.png";
 
 const Update2FA = () => {
   const authState = useSelector((state) => state.user);
 
   const [qrImg, setQrImg] = useState("");
+  const [secret, setSecret] = useState("");
 
   const history = useHistory();
 
@@ -24,6 +33,7 @@ const Update2FA = () => {
   useEffect(() => {
     if (isSuccess) {
       setQrImg(data.url);
+      setSecret(data.secret);
     }
   }, [isSuccess, data]);
 
@@ -60,6 +70,8 @@ const Update2FA = () => {
               >
                 <div className="signin-inner my-3 my-lg-0 bg-white shadow-soft border rounded border-light p-4 p-lg-5 w-100 fmxw-500">
                   <div className="text-center text-md-center">
+                    <Image src={Logo} className="logo" />
+                    <hr />
                     <h3>Two Factor Authentication</h3>
                     <h5>Scan QR Code</h5>
                     {isLoading ? (
@@ -73,8 +85,27 @@ const Update2FA = () => {
                     ) : (
                       <img src={qrImg} alt="QR code" width="200" />
                     )}
+                    <br />
+                    {isLoading ? (
+                      <Spinner
+                        as="span"
+                        animation="border"
+                        size="sm"
+                        role="status"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Button
+                        onClick={() => {
+                          navigator.clipboard.writeText(secret);
+                          toastSuccess("Text copied to clipboard");
+                        }}
+                      >
+                        Copy Secret
+                      </Button>
+                    )}
+                    <VerifyUpdatedTOTP />
                   </div>
-                  <VerifyUpdatedTOTP />
                 </div>
               </Col>
             </Row>

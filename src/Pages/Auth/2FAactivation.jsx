@@ -6,8 +6,9 @@ import {
   Container,
   Spinner,
   Image,
+  Button,
 } from "@themesberg/react-bootstrap";
-import { Route, useHistory } from "react-router-dom";
+import { useHistory } from "react-router-dom";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
 import { Routes } from "../../routes";
 import { useGenerateQRQuery } from "../../services/UserApi";
@@ -19,7 +20,7 @@ const TwoFaActivation = () => {
   const authState = useSelector((state) => state);
 
   const [qrImg, setQrImg] = useState("");
-
+  const [secret, setSecret] = useState("");
   const history = useHistory();
 
   const { data, isLoading, isSuccess, isError, error } = useGenerateQRQuery();
@@ -31,6 +32,7 @@ const TwoFaActivation = () => {
   useEffect(() => {
     if (isSuccess) {
       setQrImg(data.url);
+      setSecret(data.secret);
     }
   }, [isSuccess, data]);
 
@@ -78,8 +80,27 @@ const TwoFaActivation = () => {
                     ) : (
                       <img src={qrImg} alt="QR code" width="200" />
                     )}
+                    <br />
+                    {isLoading ? (
+                      <Spinner
+                        as="span"
+                        animation="border"
+                        size="sm"
+                        role="status"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Button
+                        onClick={() => {
+                          navigator.clipboard.writeText(secret);
+                          toastSuccess("Text copied to clipboard");
+                        }}
+                      >
+                        Copy Secret
+                      </Button>
+                    )}
+                    <VerifyTOTP />
                   </div>
-                  <VerifyTOTP />
                 </div>
               </Col>
             </Row>

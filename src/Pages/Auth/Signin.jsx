@@ -17,6 +17,7 @@ import {
   Spinner,
   Image,
 } from "@themesberg/react-bootstrap";
+import { isStrongPassword } from "validator";
 import SimpleReactValidator from "simple-react-validator";
 import { useSigninMutation } from "../../services/UserApi";
 import { toastError, toastSuccess } from "../../utils/toastMessage";
@@ -214,11 +215,9 @@ const Signup = () => {
                       />
                     </InputGroup>
                     <span className="signup-alert-validation">
-                      {simpleValidator.current.message(
-                        "password",
-                        password,
-                        "required|min:8"
-                      )}
+                      {isStrongPassword(password) || password === ""
+                        ? ""
+                        : "Password is weak"}
                     </span>
                   </Form.Group>
                   {/* confirm Password */}
