@@ -43,6 +43,8 @@ import BetaSubscription from "./Pages/Subscription/BetaSubscription";
 import BetaExams from "./Pages/Exam/BetaExamView";
 import BetaFinalExam from "./Pages/Exam/BetaFinalExam";
 import Exam from "./Pages/Exam/Exam";
+import HomePage from "./Pages/website/HomePage";
+import MainLayout from './components/website/MainLayout';
 // import Login from "./components/Auth/Login";
 // import SignIn from "./components/Auth/Signin";
 // import Activate from "./components/Auth/Activate";
@@ -140,6 +142,7 @@ function App() {
   return (
     <Switch>
       {/* <Login /> */}
+      
       <Redirect exact from="/" to={Routes.SubscriptionBought.path} />
       <RouteWithLoader exact path={Routes.SignIn.path} component={SignIn} />
       <RouteWithLoader exact path={Routes.LogIn.path} component={Login} />
@@ -273,6 +276,13 @@ function App() {
         path={`${Routes.BetaExamView.path}/:uuid`}
         component={BetaExams}
       />
+      <Route>
+        <MainLayout>
+          <Switch>
+            <Route path='/home' component={HomePage} />
+          </Switch>
+        </MainLayout>
+      </Route>
     </Switch>
   );
 }
