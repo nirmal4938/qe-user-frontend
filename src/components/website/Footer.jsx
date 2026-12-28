@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 const Footer = () => {
 
 
@@ -32,8 +33,8 @@ const Footer = () => {
                             <li><i className="bx bx-chevron-right"></i> <a href="#">Home</a></li>
                             <li><i className="bx bx-chevron-right"></i> <a href="#">About</a></li>
                             <li><i className="bx bx-chevron-right"></i> <a href="#">Pricing</a></li>
-                            <li><i className="bx bx-chevron-right"></i> <a href="#">Terms of service</a></li>
-                            <li><i className="bx bx-chevron-right"></i> <a href="#">Privacy policy</a></li>
+                            <li><i className="bx bx-chevron-right"></i> <Link to="/terms-of-service">Terms of service</Link></li>
+                            <li><i className="bx bx-chevron-right"></i> <Link to="/privacy-policy">Privacy policy</Link></li>
                           </ul>
                         </div>
 

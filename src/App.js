@@ -5,46 +5,48 @@ import "./scss/volt.scss";
 
 // vendor styles
 import "react-datetime/css/react-datetime.css";
-import "react-datetime/css/react-datetime.css";
-import { Route, Switch, Redirect } from "react-router-dom";
-import Sidebar from "./components/Sidebar";
-import Preloader from "./components/Preloader";
-import Navbar from "./components/Navbar";
+import { Redirect, Route, Switch } from "react-router-dom";
 import Footer from "./components/Footer";
+import Navbar from "./components/Navbar";
+import Preloader from "./components/Preloader";
+import Sidebar from "./components/Sidebar";
 
-import Subscription from "./Pages/Subscription/Index";
-import SubscriptionBought from "./Pages/Subscription/Bought";
-import ResultView from "./Pages/Exam/Results";
-import ExamView from "./Pages/Exam/View";
-import PracticeExam from "./Pages/Exam/PracticeExam";
 import FinalExam from "./Pages/Exam/FinalExam";
+import PracticeExam from "./Pages/Exam/PracticeExam";
+import ResultView from "./Pages/Exam/Results";
 import Review from "./Pages/Exam/Review";
+import ExamView from "./Pages/Exam/View";
+import SubscriptionBought from "./Pages/Subscription/Bought";
+import Subscription from "./Pages/Subscription/Index";
 
-import Login from "./Pages/Auth/Login";
-import SignIn from "./Pages/Auth/Signin";
+import PrivateRoute from "./components/Auth/PrivateRoute";
+import TwoFaActivation from "./Pages/Auth/2FAactivation";
 import AccountVerify from "./Pages/Auth/AccountVerify";
 import Activate from "./Pages/Auth/Activate";
-import TwoFaActivation from "./Pages/Auth/2FAactivation";
-import Verify2FA from "./Pages/Auth/Verify2FA";
-import SessionActivate from "./Pages/Auth/SessionActivate";
-import PrivateRoute from "./components/Auth/PrivateRoute";
-import ForgotPassword from "./Pages/Auth/ForgotPassword";
-import ResetPassword from "./Pages/Auth/ResetPassword";
-import MyProfile from "./Pages/Auth/Profile";
 import ChangeEmail from "./Pages/Auth/ChangeEmail";
+import ForgotPassword from "./Pages/Auth/ForgotPassword";
+import Login from "./Pages/Auth/Login";
+import MyProfile from "./Pages/Auth/Profile";
+import ResetPassword from "./Pages/Auth/ResetPassword";
+import SessionActivate from "./Pages/Auth/SessionActivate";
+import SignIn from "./Pages/Auth/Signin";
+import Verify2FA from "./Pages/Auth/Verify2FA";
 import VerifyOTP from "./Pages/Auth/VerifyOTP";
 
-import { Routes } from "./routes";
-import Success from "./Pages/Subscription/Success";
-import Cancel from "./Pages/Subscription/Cancel";
+import About from "./components/website/Home/About";
+import { Contact } from "./components/website/Home/Contact";
+import PrivacyPolicy from "./components/website/Home/PrivacyPolicy";
+import TermsOfService from "./components/website/Home/TermsOfService";
+import MainLayout from './components/website/MainLayout';
 import Update2FA from "./Pages/Auth/Update2FA";
+import BetaExams from "./Pages/Exam/BetaExamView";
+import Exam from "./Pages/Exam/Exam";
 import ReviewResults from "./Pages/Exam/ReviewResults";
 import BetaSubscription from "./Pages/Subscription/BetaSubscription";
-import BetaExams from "./Pages/Exam/BetaExamView";
-import BetaFinalExam from "./Pages/Exam/BetaFinalExam";
-import Exam from "./Pages/Exam/Exam";
+import Cancel from "./Pages/Subscription/Cancel";
+import Success from "./Pages/Subscription/Success";
 import HomePage from "./Pages/website/HomePage";
-import MainLayout from './components/website/MainLayout';
+import { Routes } from "./routes";
 // import Login from "./components/Auth/Login";
 // import SignIn from "./components/Auth/Signin";
 // import Activate from "./components/Auth/Activate";
@@ -280,6 +282,10 @@ function App() {
         <MainLayout>
           <Switch>
             <Route path='/home' component={HomePage} />
+            <Route path='/about' component={About} />
+            <Route path ='/terms-of-service'  component={TermsOfService}/>
+            <Route path ='/privacy-policy'  component={PrivacyPolicy}/>
+            <Route path ='/contact' component={Contact}/>
           </Switch>
         </MainLayout>
       </Route>

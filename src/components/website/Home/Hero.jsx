@@ -1,76 +1,149 @@
-import {  useEffect } from "react";
+import { useEffect } from "react";
 import slide1 from "../../../assets/website/img/slide/slide-1.jpg";
 import slide2 from "../../../assets/website/img/slide/slide-2.jpg";
 import slide3 from "../../../assets/website/img/slide/slide-3.jpg";
 
- 
-
 const Hero = () => {
-  
-
   useEffect(() => {
-    let heroCarouselIndicators = document.querySelector("#hero-carousel-indicators")
-    let heroCarouselItems = document.querySelectorAll('#heroCarousel .carousel-item', true)
+    let heroCarouselIndicators = document.querySelector(
+      "#hero-carousel-indicators"
+    );
+    let heroCarouselItems = document.querySelectorAll(
+      "#heroCarousel .carousel-item",
+      true
+    );
     heroCarouselItems.forEach((item, index) => {
-      (index === 0) ?
-        
-      heroCarouselIndicators.innerHTML += "<li data-bs-target='#heroCarousel' data-bs-slide-to='" + index + "' class='active'></li>" :
-       heroCarouselIndicators.innerHTML += "<li data-bs-target='#heroCarousel' data-bs-slide-to='" + index + "'></li>"  
-    });  
+      index === 0
+        ? (heroCarouselIndicators.innerHTML +=
+            "<li data-bs-target='#heroCarousel' data-bs-slide-to='" +
+            index +
+            "' class='active'></li>")
+        : (heroCarouselIndicators.innerHTML +=
+            "<li data-bs-target='#heroCarousel' data-bs-slide-to='" +
+            index +
+            "'></li>");
+    });
   });
 
- 
-  
   return (
     <>
       <section id="hero">
-       <div id="heroCarousel" data-bs-interval="5000" className="carousel slide carousel-fade" data-bs-ride="carousel">
-
-          <ol className="carousel-indicators" id="hero-carousel-indicators"></ol>
+        <div
+          id="heroCarousel"
+          data-bs-interval="5000"
+          className="carousel slide carousel-fade"
+          data-bs-ride="carousel"
+        >
+          <ol
+            className="carousel-indicators"
+            id="hero-carousel-indicators"
+          ></ol>
           <div className="carousel-inner" role="listbox">
-            <div className="carousel-item active" style={{ backgroundImage: `url(${slide1})` }}   >
+            <div
+              className="carousel-item active"
+              style={{ backgroundImage: `url(${slide1})` }}
+            >
               <div className="carousel-container">
                 <div className="container">
-                  <h2 className="animate__animated animate__fadeInDown">Welcome to <span>Quantum Exams</span></h2>
-                  <p className="animate__animated animate__fadeInUp">Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea ut et est quaerat sequi nihil ut aliquam. Occaecati alias dolorem mollitia ut. Similique ea voluptatem. Esse doloremque accusamus repellendus deleniti vel. Minus et tempore modi architecto.</p>
-                  <a href="#about" className="btn-get-started animate__animated animate__fadeInUp scrollto">Read More</a>
+                  <h2 className="animate__animated animate__fadeInDown">
+                    Welcome to <span>Quantum Exams</span>
+                  </h2>
+                  <p className="animate__animated animate__fadeInUp">
+                    Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea
+                    ut et est quaerat sequi nihil ut aliquam. Occaecati alias
+                    dolorem mollitia ut. Similique ea voluptatem. Esse
+                    doloremque accusamus repellendus deleniti vel. Minus et
+                    tempore modi architecto.
+                  </p>
+                  <a
+                    href="#about"
+                    className="btn-get-started animate__animated animate__fadeInUp scrollto"
+                  >
+                    Read More
+                  </a>
                 </div>
               </div>
             </div>
 
-
-            <div className="carousel-item" style={{ backgroundImage: `url(${slide2})` }}>
+            <div
+              className="carousel-item"
+              style={{ backgroundImage: `url(${slide2})` }}
+            >
               <div className="carousel-container">
                 <div className="container">
-                  <h2 className="animate__animated animate__fadeInDown">Lorem Ipsum Dolor</h2>
-                  <p className="animate__animated animate__fadeInUp">Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea ut et est quaerat sequi nihil ut aliquam. Occaecati alias dolorem mollitia ut. Similique ea voluptatem. Esse doloremque accusamus repellendus deleniti vel. Minus et tempore modi architecto.</p>
-                  <a href="#about" className="btn-get-started animate__animated animate__fadeInUp scrollto">Read More</a>
+                  <h2 className="animate__animated animate__fadeInDown">
+                    Lorem Ipsum Dolor
+                  </h2>
+                  <p className="animate__animated animate__fadeInUp">
+                    Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea
+                    ut et est quaerat sequi nihil ut aliquam. Occaecati alias
+                    dolorem mollitia ut. Similique ea voluptatem. Esse
+                    doloremque accusamus repellendus deleniti vel. Minus et
+                    tempore modi architecto.
+                  </p>
+                  <a
+                    href="#about"
+                    className="btn-get-started animate__animated animate__fadeInUp scrollto"
+                  >
+                    Read More
+                  </a>
                 </div>
               </div>
             </div>
-            <div className="carousel-item" style={{ backgroundImage: `url(${slide3})` }} >
+            <div
+              className="carousel-item"
+              style={{ backgroundImage: `url(${slide3})` }}
+            >
               <div className="carousel-container">
                 <div className="container">
-                  <h2 className="animate__animated animate__fadeInDown">Sequi ea ut et est quaerat</h2>
-                  <p className="animate__animated animate__fadeInUp">Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea ut et est quaerat sequi nihil ut aliquam. Occaecati alias dolorem mollitia ut. Similique ea voluptatem. Esse doloremque accusamus repellendus deleniti vel. Minus et tempore modi architecto.</p>
-                  <a href="#about" className="btn-get-started animate__animated animate__fadeInUp scrollto">Read More</a>
+                  <h2 className="animate__animated animate__fadeInDown">
+                    Sequi ea ut et est quaerat
+                  </h2>
+                  <p className="animate__animated animate__fadeInUp">
+                    Ut velit est quam dolor ad a aliquid qui aliquid. Sequi ea
+                    ut et est quaerat sequi nihil ut aliquam. Occaecati alias
+                    dolorem mollitia ut. Similique ea voluptatem. Esse
+                    doloremque accusamus repellendus deleniti vel. Minus et
+                    tempore modi architecto.
+                  </p>
+                  <a
+                    href="#about"
+                    className="btn-get-started animate__animated animate__fadeInUp scrollto"
+                  >
+                    Read More
+                  </a>
                 </div>
               </div>
             </div>
           </div>
 
-          <a className="carousel-control-prev" href="#heroCarousel" role="button" data-bs-slide="prev">
-            <span className="carousel-control-prev-icon bi bi-chevron-left" aria-hidden="true"></span>
+          <a
+            className="carousel-control-prev"
+            href="#heroCarousel"
+            role="button"
+            data-bs-slide="prev"
+          >
+            <span
+              className="carousel-control-prev-icon bi bi-chevron-left"
+              aria-hidden="true"
+            ></span>
           </a>
 
-          <a className="carousel-control-next" href="#heroCarousel" role="button" data-bs-slide="next">
-            <span className="carousel-control-next-icon bi bi-chevron-right" aria-hidden="true"></span>
+          <a
+            className="carousel-control-next"
+            href="#heroCarousel"
+            role="button"
+            data-bs-slide="next"
+          >
+            <span
+              className="carousel-control-next-icon bi bi-chevron-right"
+              aria-hidden="true"
+            ></span>
           </a>
-
-        </div>  
+        </div>
       </section>
     </>
-    );
+  );
 };
 
 export default Hero;
